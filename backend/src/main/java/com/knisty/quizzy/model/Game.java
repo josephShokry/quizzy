@@ -84,12 +84,13 @@ public class Game {
     }
 
     private void run() throws InterruptedException {
+        int i = 0;
         while(getGameStatus().equals(GameStatus.RUNNING)){
             if(!hasNextRound()){
                 end();
                 break;
             }
-
+            System.out.println(i++);
             Round currentRound = getNextRoundAndIncrementCurrentIndex();
             WSBroadcastingService.broadcastObject("/topic/questions", currentRound);
             Thread.sleep(currentRound.getTime() * 1000L);

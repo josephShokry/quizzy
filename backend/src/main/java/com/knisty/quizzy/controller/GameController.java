@@ -13,7 +13,7 @@ import java.io.FileNotFoundException;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/game")
+@RequestMapping("api/admin")
 public class GameController {
     private final Game game;
 
@@ -27,7 +27,7 @@ public class GameController {
         }
     }
 
-    @PostMapping("/start")
+    @PostMapping("/start-game")
     public ResponseEntity<Boolean> startGame() throws InterruptedException {
         new Thread(() -> {
             try {
@@ -40,19 +40,19 @@ public class GameController {
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/pause")
+    @PostMapping("/pause-game")
     public ResponseEntity<Boolean> pauseGame(){
         game.pause();
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/continue")
-    public ResponseEntity<Boolean> continueGame() throws InterruptedException {
+    @PostMapping("/resume-game")
+    public ResponseEntity<Boolean> resumeGame() throws InterruptedException {
         game.resume();
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/end")
+    @PostMapping("/end-game")
     public ResponseEntity<Boolean> endGame(){
         game.end();
         return ResponseEntity.ok(true);
