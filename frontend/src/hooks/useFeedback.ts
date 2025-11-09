@@ -1,15 +1,37 @@
-// useFeedback.ts
+// // useFeedback.ts
+// import { useState, useEffect } from 'react';
+// import { wsService } from '../services/websocketService';
+
+// export function useFeedback() {
+//   const [feedback, setFeedback] = useState<any>(null);
+
+//   useEffect(() => {
+//     const handleFeedback = (data: any) => {
+//       setFeedback(data);
+//     };
+
+//     wsService.addListener('feedback', handleFeedback);
+
+//     return () => {
+//       wsService.removeListener('feedback', handleFeedback);
+//     };
+//   }, []);
+
+//   console.log("current feedbackkkkkkkkkkk", feedback)
+  
+//   return feedback;
+// }
+
 import { useState, useEffect } from 'react';
 import { wsService } from '../services/websocketService';
-import { useDispatch } from 'react-redux';
-import { showFeedback } from '../redux-store/GameSlice';
 
 export function useFeedback() {
-  const [feedback, setFeedback] = useState<any>(null);
+  const [feedback, setFeedback] = useState<{ data: any, timestamp: number } | null>(null);
 
   useEffect(() => {
     const handleFeedback = (data: any) => {
-      setFeedback(data);
+      // Wrap data with timestamp to ensure new reference each time
+      setFeedback({ data, timestamp: Date.now() });
     };
 
     wsService.addListener('feedback', handleFeedback);
@@ -19,8 +41,7 @@ export function useFeedback() {
     };
   }, []);
 
-  const dispatcher = useDispatch();
-  dispatcher(showFeedback());
+  console.log("current feedback:", feedback);
   
   return feedback;
 }

@@ -7,10 +7,12 @@ import com.knisty.quizzy.model.Player;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.simp.annotation.SendToUser;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.sql.Timestamp;
+import java.time.Instant;
 
 @RestController
 @AllArgsConstructor
@@ -26,7 +28,7 @@ public class PlayerController {
 
     @MessageMapping("/answer")  // client sends to /app/answer
     public void answer(AnswerDTO answerDTO){
-        game.addAnswer(answerDTO.playerId, answerDTO.AnswerInd);
+        game.addAnswer(answerDTO.playerId, answerDTO.answerIndex, Timestamp.from(Instant.now()));
     }
 }
 

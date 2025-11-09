@@ -6,10 +6,11 @@ export function useWebSocket() {
   useEffect(() => {
     // Connect on mount
     wsService.connect();
+    console.log("hiiiiiiiiiiiiiii")
 
     // Cleanup on unmount
     return () => {
-      wsService.disconnect();
+      // wsService.disconnect();
     };
   }, []);
 

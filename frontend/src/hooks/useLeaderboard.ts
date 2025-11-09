@@ -19,7 +19,7 @@ export function useLeaderboard() {
     };
   }, []);
 
-  const dispatcher = useDispatch();
-  dispatcher(showLeaderboard());
+  // const dispatcher = useDispatch();
+  // dispatcher(showLeaderboard());
   return leaderboard;
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -20,12 +21,14 @@ public class Game {
     private final WSBroadcastingService WSBroadcastingService;
     private final List<Player> players;
     private final List<Integer> currentAnswers;
+    private final List<Timestamp> submissionTimestamps;
     private final List<Round> gameRounds;
 
     public Game(WSBroadcastingService WSBroadcastingService) {
         this.WSBroadcastingService = WSBroadcastingService;
         players = new ArrayList<>();
         currentAnswers = new ArrayList<>();
+        submissionTimestamps = new ArrayList<>();
         gameRounds = new ArrayList<>();
         currentRoundIndex = 0;
         gameStatus = GameStatus.NOT_STARTED;
@@ -35,6 +38,7 @@ public class Game {
         player.setId(players.size());
         players.add(player);
         currentAnswers.add(-1);
+        submissionTimestamps.add(null);
         return player.getId();
     }
 
@@ -59,9 +63,10 @@ public class Game {
         return numberOfInsertedRounds;
     }
 
-    public void addAnswer(Integer playerId, Integer answerInd){
-        if(currentAnswers.get(playerId) == -1) return; // player already answered this question
+    public void addAnswer(Integer playerId, Integer answerInd, Timestamp submissionTime){
+        if(currentAnswers.get(playerId) != -1) return; // player already answered this question
         currentAnswers.set(playerId, answerInd);
+        submissionTimestamps.set(playerId, submissionTime);
     }
 
     public void start() throws InterruptedException {
@@ -105,7 +110,10 @@ public class Game {
 
     private void updateRoundScoresAndSendFeedback(Round round){
         for(int i = 0;i<players.size();i++){
-            round.updatePlayerScore(players.get(i), currentAnswers.get(i), 0);
+            Player player = players.get(i);
+            round.updatePlayerScore(player, currentAnswers.get(player.getId()),
+                    submissionTimestamps.get(player.getId()));
+
             sendIsCorrectToPlayers(i, round.isCorrectAnswer(currentAnswers.get(i)));
             currentAnswers.set(i, -1);
         }
@@ -129,7 +137,7 @@ public class Game {
     private Round recordToRound(List<String> record){
         // question, 1c, 2c, 3c, 4c, correct c, time, +p, -p
         Question question = new Question(record.get(0), List.of(record.get(1), record.get(2), record.get(3), record.get(4)), Integer.parseInt(record.get(5)));
-        return new Round(question, Integer.parseInt(record.get(6)), Double.parseDouble(record.get(7)), Double.parseDouble(record.get(7)));
+        return new Round(question, Integer.parseInt(record.get(6)), Integer.parseInt(record.get(7)), Integer.parseInt(record.get(7)));
     }
 
     private boolean hasNextRound(){

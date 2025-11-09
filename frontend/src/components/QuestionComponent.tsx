@@ -6,13 +6,13 @@ function QuestionComponent({
   onAnswerSelect 
 }: { 
   question: Question;
-  onAnswerSelect: (answer: string, index: number) => void;
+  onAnswerSelect: (index: number) => void;
 }) {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
 
-  const handleChoiceClick = (choice: string, index: number) => {
+  const handleChoiceClick = (index: number) => {
     setSelectedAnswer(index);
-    onAnswerSelect(choice, index);
+    onAnswerSelect(index);
   };
 
   return (
@@ -27,7 +27,7 @@ function QuestionComponent({
         {question.choices.map((choice, index) => (
           <button
             key={index}
-            onClick={() => handleChoiceClick(choice, index)}
+            onClick={() => handleChoiceClick(index)}
             className={`w-full p-4 rounded-xl font-semibold text-left transition-all duration-200 active:scale-95 ${
               selectedAnswer === index
                 ? 'bg-blue-500 text-white shadow-lg scale-105'

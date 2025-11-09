@@ -11,7 +11,7 @@ export enum GameStatus {
 }
 
 const initialState = {
-  status: GameStatus.RUNNING_ROUND,
+  status: GameStatus.NOT_STARTED,
   leaderboard: [] as Player[],
   currentRound: 0,
   totalRounds: 0,
@@ -25,10 +25,15 @@ const GameSlice = createSlice({
     runNextRound: state => {
       state.status = GameStatus.RUNNING_ROUND;
     },
+    setWaitingRoundEnd: state => {
+      state.status = GameStatus.WAITING_ROUND_END;
+    },
     showFeedback: state => {
+      console.log("tryingggg")
       state.status = GameStatus.SHOWING_FEEDBACK;
     },
     showLeaderboard: state => {
+      console.log("show leader board from the game slice")
       state.status = GameStatus.SHOWING_LEADERBOARD;
     },
     endGame: state => {
@@ -40,5 +45,5 @@ const GameSlice = createSlice({
   }
 })
 
-export const { runNextRound, showFeedback, showLeaderboard, endGame, setLeaderboard } = GameSlice.actions
+export const { runNextRound, setWaitingRoundEnd, showFeedback, showLeaderboard, endGame, setLeaderboard } = GameSlice.actions
 export default GameSlice; 

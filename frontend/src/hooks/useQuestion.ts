@@ -1,10 +1,8 @@
 // useQuestion.ts
 import { useState, useEffect } from 'react';
 import { wsService } from '../services/websocketService';
-import { useDispatch } from 'react-redux';
-import { runNextRound } from '../redux-store/GameSlice';
 
-export function useQuestion(p0: { onQuestionReceived: (newQuestion: any) => void; }) {
+export function useQuestion() {
   const [question, setQuestion] = useState<any>(null);
 
   useEffect(() => {
@@ -13,14 +11,12 @@ export function useQuestion(p0: { onQuestionReceived: (newQuestion: any) => void
     };
 
     wsService.addListener('question', handleQuestion);
-
     return () => {
       wsService.removeListener('question', handleQuestion);
     };
   }, []);
 
   console.log('Current question:', question);
-  // const dispatcher = useDispatch();
-  // dispatcher(runNextRound());
+
   return question;
 }

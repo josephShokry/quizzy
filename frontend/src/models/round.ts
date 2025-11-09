@@ -1,6 +1,6 @@
 import type { Question } from "./question";
 
 export interface Round {
-    timeLimit: number;
-    questions: Question;
+    time: number;//it is better to be timeLimit
+    question: Question;
 }

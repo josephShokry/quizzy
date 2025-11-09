@@ -4,10 +4,7 @@ import com.knisty.quizzy.model.DTO.GameDTO;
 import com.knisty.quizzy.model.Game;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.FileNotFoundException;
 
@@ -56,5 +53,10 @@ public class GameController {
     public ResponseEntity<Boolean> endGame(){
         game.end();
         return ResponseEntity.ok(true);
+    }
+
+    @GetMapping("/health-check")
+    public String healthCheck(){
+        return "Running";
     }
 }

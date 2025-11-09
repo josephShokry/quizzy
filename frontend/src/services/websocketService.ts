@@ -11,7 +11,7 @@ class WebSocketService {
 
   constructor() {
     this.client = new Client({
-      brokerURL: 'ws://localhost:8080/ws/websocket',
+      brokerURL: 'ws://192.168.1.2:8080/ws/websocket',
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
@@ -78,7 +78,7 @@ class WebSocketService {
       
       // Update broker URL with userId
       if (this.client) {
-        this.client.brokerURL = `ws://localhost:8080/ws/websocket?userId=${userId}`;
+        this.client.brokerURL = `ws://192.168.1.2:8080/ws/websocket?userId=${userId}`;
       }
       
       setTimeout(() => {
@@ -87,12 +87,11 @@ class WebSocketService {
     }
   }
 
+
   private subscribeToQuestions() {
     const sub = this.client?.subscribe('/topic/questions', (message) => {
       try {
         const question = JSON.parse(message.body);
-
-        // console.log('📨 Received question:', question);
 
         this.notifyListeners('question', question);
       } catch (e) {
@@ -209,7 +208,7 @@ export const wsService = new WebSocketService();
 export const apiService = {
   async registerPlayer(name: string): Promise<string> {
     try {
-      const response = await fetch('http://localhost:8080/register', {
+      const response = await fetch('http://192.168.1.2:8080/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, score: 0 }),
@@ -221,6 +220,7 @@ export const apiService = {
 
       const playerId = await response.json();
       console.log('🆔 Registered with ID:', playerId);
+      localStorage.setItem('playerId', playerId);
 
       // Update WebSocket service with player ID and reconnect
       wsService.reconnectWithUserId(playerId);
@@ -237,7 +237,7 @@ export const apiService = {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://localhost:8080/api/admin/upload-questions', {
+      const response = await fetch('http://192.168.1.2:8080/api/admin/upload-questions', {
         method: 'POST',
         body: formData,
       });
@@ -259,117 +259,3 @@ export const apiService = {
 
 
 
-
-
-
-
-// ============================================
-// USAGE EXAMPLES
-// ============================================
-
-/*
-
-
-// Example 2: GameRound Component Integration
-import { useWebSocket, useQuestion, useFeedback } from './websocketService';
-
-function GameRound({ round }) {
-  const { sendAnswer } = useWebSocket();
-  const question = useQuestion(); // Auto-updates when new question arrives
-  const feedback = useFeedback(); // Auto-updates when feedback arrives
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
-
-  const handleAnswerSelect = (answer, index) => {
-    setSelectedAnswer(index);
-    
-    // Send answer to server
-    sendAnswer({
-      questionId: question.id,
-      answer: answer,
-      answerIndex: index,
-      timestamp: Date.now()
-    });
-  };
-
-  // Render based on current state
-  if (feedback) {
-    return <Feedback isCorrect={feedback.correct} correctAnswer={feedback.correctAnswer} />;
-  }
-
-  if (question) {
-    return (
-      <QuestionComponent 
-        question={question} 
-        onAnswerSelect={handleAnswerSelect}
-      />
-    );
-  }
-
-  return <WaitingComponent message="Waiting for next question..." />;
-}
-
-// Example 3: Leaderboard Component Integration
-import { useLeaderboard } from './websocketService';
-
-function LeaderboardPage() {
-  const leaderboard = useLeaderboard(); // Auto-updates in real-time
-
-  return (
-    <Leaderboard 
-      leaderboard={leaderboard} 
-      currentPlayerId={wsService.getPlayerId()} 
-    />
-  );
-}
-
-// Example 4: Admin Dashboard Integration
-import { apiService, wsService } from './websocketService';
-
-function AdminPage() {
-  const leaderboard = useLeaderboard();
-  const [gameStatus, setGameStatus] = useState('idle');
-
-  const handleStartGame = () => {
-    setGameStatus('running');
-    wsService.sendCustomMessage('/app/admin/start-game', {});
-  };
-
-  const handlePauseGame = () => {
-    setGameStatus('paused');
-    wsService.sendCustomMessage('/app/admin/pause-game', {});
-  };
-
-  const handleCSVUpload = async (file) => {
-    try {
-      const result = await apiService.uploadCSV(file);
-      alert(`Successfully uploaded ${result.totalRounds} rounds`);
-    } catch (error) {
-      alert('Failed to upload CSV');
-    }
-  };
-
-  return (
-    <AdminDashboard 
-      leaderboard={leaderboard}
-      gameStatus={gameStatus}
-      onStartGame={handleStartGame}
-      onPauseGame={handlePauseGame}
-      onUploadCSV={handleCSVUpload}
-    />
-  );
-}
-
-// Example 5: App.tsx - Initialize WebSocket
-import { useWebSocket } from './websocketService';
-
-function App() {
-  const { isConnected } = useWebSocket(); // Connects automatically
-
-  return (
-    <div>
-      {!isConnected && <div>Connecting to server...</div>}
-      <YourRoutes />
-    </div>
-  );
-}
-*/

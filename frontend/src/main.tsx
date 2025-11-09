@@ -6,7 +6,6 @@ import './index.css'
 import PlayerPage from './pages/PlayerPage';
 import AdminPage from './pages/AdminPage';
 import { store } from './redux-store/Store';
-// import { store } from './store/store';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
