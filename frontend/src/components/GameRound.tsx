@@ -3,13 +3,10 @@ import { useWebSocket } from "../hooks/useWebSocket";
 import type { Round } from "../models/round";
 import CountDownTimer from "./CountDownTimer";
 import QuestionComponent from "./QuestionComponent";
-import { useDispatch } from "react-redux";
-import { setWaitingRoundEnd } from "../redux-store/GameSlice";
 
-function GameRound({ round }: { round: Round }) {
+function GameRound({ round, setGameStatus }: { round: Round, setGameStatus: () => {}}) {
   const { sendAnswer } = useWebSocket();
-  const [selectedAnswer, setSelectedAnswer] = useState(-1);
-  const dispatch = useDispatch();
+  const [, setSelectedAnswer] = useState(-1);
 
   const handleAnswerSelect = (index: number) => {
     setSelectedAnswer(index);
@@ -19,7 +16,7 @@ function GameRound({ round }: { round: Round }) {
       playerId: localStorage.getItem('playerId'), // This should be dynamic based on the logged-in player
       answerIndex: index
     });
-    dispatch(setWaitingRoundEnd());
+    setGameStatus();
   };
 
   return (

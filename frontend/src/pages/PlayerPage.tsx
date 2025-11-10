@@ -9,7 +9,7 @@ import { useWebSocket } from '../hooks/useWebSocket';
 
 function PlayerPage() {
   const [players, setPlayers] = useState<Player>();
-  const { isConnected } = useWebSocket();
+  const {  } = useWebSocket();
 
   return (
     <div>

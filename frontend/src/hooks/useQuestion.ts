@@ -1,4 +1,3 @@
-// useQuestion.ts
 import { useState, useEffect } from 'react';
 import { wsService } from '../services/websocketService';
 

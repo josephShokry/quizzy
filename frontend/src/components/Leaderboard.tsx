@@ -1,9 +1,5 @@
-// Types
-interface Player {
-  id: string;
-  name: string;
-  score: number;
-}
+import type { Player } from "../models/player";
+
 
 // Standalone Leaderboard Component (for Admin page)
 export function Leaderboard({ leaderboard, currentPlayerId }: { leaderboard: Player[]; currentPlayerId?: string }) {
