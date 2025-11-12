@@ -3,18 +3,14 @@ import Leaderboard from './Leaderboard';
 import CorrectFeedbackComponent from './CorrectFeedbackComponent';
 import WrongFeedbackComponent from './WrongFeedbackComponent';
 
-// Combined Feedback with Leaderboard Component
-function FeedbackWithLeaderboard({ 
-  isCorrect, 
-  correctAnswer, 
-  leaderboard,
-  currentPlayerId 
-}: { 
+interface FeedbackWithLeaderboardProps {
   isCorrect: boolean; 
   correctAnswer: string; 
-  leaderboard: Player[];
+  leaderboard: Player[]; 
   currentPlayerId?: string;
-}) {
+}
+
+function FeedbackWithLeaderboard({ isCorrect, correctAnswer, leaderboard, currentPlayerId }: FeedbackWithLeaderboardProps) {
   return (
     <div className="min-h-screen bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 p-4 md:p-6">
       <div className="max-w-6xl mx-auto">

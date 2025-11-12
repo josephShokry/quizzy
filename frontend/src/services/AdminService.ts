@@ -1,4 +1,4 @@
-import { sendPostRequest } from "./ServerCommunication";
+import { sendPostRequest } from "./RestCommunication";
 
 export function sendStartGameHttpRequest() {
   sendPostRequest('/api/admin/start-game', 'POST', null).then(data => {

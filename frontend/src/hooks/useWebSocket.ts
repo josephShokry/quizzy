@@ -1,4 +1,3 @@
-// useWebSocket.ts
 import { useEffect, useCallback } from 'react';
 import { wsService } from '../services/websocketService';
 

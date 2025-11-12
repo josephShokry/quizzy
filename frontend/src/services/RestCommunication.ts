@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from 'uuid';
+
 const API_BASE = "http://localhost:8080";
 
 export function sendGetRequest(url: string, method: string) {
@@ -22,4 +24,14 @@ export function sendPostRequest(url: string, method: string, body: any) {
     }
     return response.json();
   });
+}
+
+export function getPlayerId(): string {
+  const key = "playerId";
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = uuidv4();//crypto.randomUUID();
+    localStorage.setItem(key, id);
+  }
+  return id;
 }

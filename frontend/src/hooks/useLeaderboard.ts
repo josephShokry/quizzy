@@ -1,8 +1,5 @@
-// useLeaderboard.ts
 import { useState, useEffect } from 'react';
 import { wsService } from '../services/websocketService';
-import { showLeaderboard } from '../redux-store/GameSlice';
-import { useDispatch } from 'react-redux';
 
 export function useLeaderboard() {
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
@@ -19,7 +16,5 @@ export function useLeaderboard() {
     };
   }, []);
 
-  // const dispatcher = useDispatch();
-  // dispatcher(showLeaderboard());
   return leaderboard;
 }

@@ -1,4 +1,3 @@
-// useQuestion.ts
 import { useState, useEffect } from 'react';
 import { wsService } from '../services/websocketService';
 
@@ -15,8 +14,6 @@ export function useQuestion() {
       wsService.removeListener('question', handleQuestion);
     };
   }, []);
-
-  console.log('Current question:', question);
 
   return question;
 }

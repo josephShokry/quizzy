@@ -1,12 +1,7 @@
 
 type GameStatus = 'idle' | 'running' | 'paused' | 'ended';
 
-function GameControls({ 
-  status, 
-  onStart, 
-  onPause, 
-  onResume, 
-  onEnd 
+function GameControls({ status, onStart, onPause, onResume, onEnd 
 }: { 
   status: GameStatus;
   onStart: () => void;

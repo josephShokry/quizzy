@@ -14,8 +14,8 @@ public class WSBroadcastingService {
     }
 
     // Send private message to a single player (via /user/{id}/<topic>)
-    public void sendToPlayer(Integer playerId, String topic, Object object){
-        template.convertAndSendToUser(playerId.toString(), topic, object);
+    public void sendToPlayer(String playerId, String topic, Object object){
+        template.convertAndSendToUser(playerId, topic, object);
     }
 }
 

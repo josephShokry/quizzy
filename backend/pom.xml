@@ -122,11 +122,11 @@
                     <execution>
                         <id>npm run build</id>
                         <goals>
-                            <goal>npx</goal>
+                            <goal>npm</goal>
                         </goals>
                         <phase>generate-resources</phase>
                         <configuration>
-                            <arguments>vite build</arguments>
+                            <arguments>run build</arguments>
                         </configuration>
                     </execution>
                 </executions>

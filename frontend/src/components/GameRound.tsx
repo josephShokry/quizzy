@@ -1,25 +1,26 @@
 import { useState } from "react";
-import { useWebSocket } from "../hooks/useWebSocket";
 import type { Round } from "../models/round";
 import CountDownTimer from "./CountDownTimer";
 import QuestionComponent from "./QuestionComponent";
-import { useDispatch } from "react-redux";
-import { setWaitingRoundEnd } from "../redux-store/GameSlice";
 
-function GameRound({ round }: { round: Round }) {
-  const { sendAnswer } = useWebSocket();
-  const [selectedAnswer, setSelectedAnswer] = useState(-1);
-  const dispatch = useDispatch();
+interface GameRoundProps {
+  round: Round;
+  setGameStatus: ()=>void;
+  sendAnswer: ({playerId, answerIndex} : {playerId: string; answerIndex: number}) => void;
+}
+
+function GameRound({ round, setGameStatus, sendAnswer }: GameRoundProps) {
+  const [, setSelectedAnswer] = useState(-1);
 
   const handleAnswerSelect = (index: number) => {
     setSelectedAnswer(index);
     
     // Send answer to server
     sendAnswer({
-      playerId: localStorage.getItem('playerId'), // This should be dynamic based on the logged-in player
+      playerId: localStorage.getItem('playerId')!,
       answerIndex: index
     });
-    dispatch(setWaitingRoundEnd());
+    setGameStatus();
   };
 
   return (

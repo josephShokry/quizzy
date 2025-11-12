@@ -8,12 +8,12 @@ import { useWebSocket } from '../hooks/useWebSocket';
 
 
 function PlayerPage() {
-  const [players, setPlayers] = useState<Player>();
-  const { isConnected } = useWebSocket();
+  const [player, setPlayer] = useState<Player>();
+  const { sendAnswer } = useWebSocket();
 
   return (
     <div>
-      {players ? <GameLobby /> : <PlayerInfo onPlayerInfoSubmit={setPlayers} />}
+      {player ? <GameLobby sendAnswer={sendAnswer} /> : <PlayerInfo onPlayerInfoSubmit={setPlayer} />}
     </div>
   );
 }

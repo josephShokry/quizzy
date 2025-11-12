@@ -1,5 +1,5 @@
-// websocketService.ts
 import { Client, type StompSubscription } from '@stomp/stompjs';
+import { getPlayerId } from './RestCommunication';
 
 type MessageCallback = (message: any) => void;
 
@@ -211,14 +211,14 @@ export const apiService = {
       const response = await fetch('http://192.168.1.2:8080/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, score: 0 }),
+        body: JSON.stringify({id: getPlayerId(), name, score: 0 }),
       });
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      const playerId = await response.json();
+      const playerId = getPlayerId(); //await response.json();
       console.log('🆔 Registered with ID:', playerId);
       localStorage.setItem('playerId', playerId);
 
@@ -255,7 +255,3 @@ export const apiService = {
     }
   },
 };
-
-
-
-

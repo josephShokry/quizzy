@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 
-// Correct Feedback Component
 function CorrectFeedbackComponent() {
   const [show, setShow] = useState(false);
 
