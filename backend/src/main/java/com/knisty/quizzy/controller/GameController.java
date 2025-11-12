@@ -1,12 +1,13 @@
 package com.knisty.quizzy.controller;
 
-import com.knisty.quizzy.model.DTO.GameDTO;
 import com.knisty.quizzy.model.Game;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 
 @RestController
 @AllArgsConstructor
@@ -14,12 +15,14 @@ import java.io.FileNotFoundException;
 public class GameController {
     private final Game game;
 
-    @PostMapping("/push-csv")
-    public ResponseEntity<Integer> init(@RequestBody GameDTO gameDTO){
+    @PostMapping("/upload-questions")
+    public ResponseEntity<Integer> init(@RequestParam("file") MultipartFile file){
         try {
-            int addedRoundsNumber = game.addRounds(gameDTO.csvPath);
+            int addedRoundsNumber = game.addRounds(file);
             return ResponseEntity.ok(addedRoundsNumber);
         } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }

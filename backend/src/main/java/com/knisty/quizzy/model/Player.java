@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 public class Player {
-    private Integer id;
+    private String id;
     private String name;
     private double score;
 

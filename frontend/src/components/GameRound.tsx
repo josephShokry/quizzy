@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { useWebSocket } from "../hooks/useWebSocket";
 import type { Round } from "../models/round";
 import CountDownTimer from "./CountDownTimer";
 import QuestionComponent from "./QuestionComponent";
 
-function GameRound({ round, setGameStatus }: { round: Round, setGameStatus: () => {}}) {
-  const { sendAnswer } = useWebSocket();
+interface GameRoundProps {
+  round: Round;
+  setGameStatus: ()=>void;
+  sendAnswer: ({playerId, answerIndex} : {playerId: string; answerIndex: number}) => void;
+}
+
+function GameRound({ round, setGameStatus, sendAnswer }: GameRoundProps) {
   const [, setSelectedAnswer] = useState(-1);
 
   const handleAnswerSelect = (index: number) => {
@@ -13,7 +17,7 @@ function GameRound({ round, setGameStatus }: { round: Round, setGameStatus: () =
     
     // Send answer to server
     sendAnswer({
-      playerId: localStorage.getItem('playerId'), // This should be dynamic based on the logged-in player
+      playerId: localStorage.getItem('playerId')!,
       answerIndex: index
     });
     setGameStatus();

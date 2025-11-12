@@ -15,7 +15,5 @@ export function useQuestion() {
     };
   }, []);
 
-  console.log('Current question:', question);
-
   return question;
 }

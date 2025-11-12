@@ -3,16 +3,17 @@ import Leaderboard from '../components/Leaderboard';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatsPanel';
-import { useSelector } from 'react-redux';
 import { sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
+import { useLeaderboard } from '../hooks/useLeaderboard';
 
 type GameStatus = 'idle' | 'running' | 'paused' | 'ended';
 
 function AdminPage() {
   const [gameStatus, setGameStatus] = useState<GameStatus>('idle');
-  const currentRound = useSelector((state: any) => state.game.currentRound);
-  const totalRounds = useSelector((state: any) => state.game.totalRounds);
-  const connectedPlayers = useSelector((state: any) => state.game.connectedPlayers);
+  const leaderboard = useLeaderboard();
+  // const currentRound = useSelector((state: any) => state.game.currentRound);
+  // const totalRounds = useSelector((state: any) => state.game.totalRounds);
+  // const connectedPlayers = useSelector((state: any) => state.game.connectedPlayers);
   
 
   const handleStartGame = () => {
@@ -43,13 +44,14 @@ function AdminPage() {
     console.log('Uploading CSV:', file.name);
     // TODO: Send CSV file to Spring Boot server
     // Example:
-    // const formData = new FormData();
-    // formData.append('file', file);
-    // const response = await fetch('/api/admin/upload-questions', {
-    //   method: 'POST',
-    //   body: formData
-    // });
-    // const data = await response.json();
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await fetch('http://localhost:8080/api/admin/upload-questions', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await response.json();
+    console.log(data)
     // setStats(prev => ({ ...prev, totalRounds: data.totalRounds }));
   };
 
@@ -78,14 +80,14 @@ function AdminPage() {
 
       {/* Stats Cards */}
       <div className="mb-6">
-        <GameStatsPanel stats={{currentRound, totalRounds, connectedPlayers}} />
+        <GameStatsPanel stats={{currentRound:0, totalRounds:0, connectedPlayers:0}} />
       </div>
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-3 gap-6">
         {/* Left Column - Leaderboard */}
         <div className="col-span-1 bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 rounded-2xl shadow-lg p-6">
-          <Leaderboard />
+          <Leaderboard leaderboard={leaderboard}/>
         </div>
 
         {/* Right Column - Controls & Upload */}

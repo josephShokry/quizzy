@@ -1,7 +1,5 @@
 import type { Player } from "../models/player";
 
-
-// Standalone Leaderboard Component (for Admin page)
 export function Leaderboard({ leaderboard, currentPlayerId }: { leaderboard: Player[]; currentPlayerId?: string }) {
   const getMedalColor = (index: number) => {
     switch (index) {
@@ -29,12 +27,12 @@ export function Leaderboard({ leaderboard, currentPlayerId }: { leaderboard: Pla
         </div>
       ) : (
         leaderboard.map((player:Player, index:number) => {
-          const isCurrentPlayer = player.id === currentPlayerId;
+          const isCurrentPlayer = player.id === currentPlayerId; // currentPlayerId should be number to work
           const medal = getMedalEmoji(index);
           
           return (
             <div
-              key={player.id || index}
+              key={player.id}
               className={`bg-white rounded-2xl shadow-lg p-4 transition-all duration-300 ${
                 isCurrentPlayer 
                   ? 'ring-4 ring-yellow-400 scale-105' 

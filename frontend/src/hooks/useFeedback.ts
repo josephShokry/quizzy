@@ -16,8 +16,6 @@ export function useFeedback() {
       wsService.removeListener('feedback', handleFeedback);
     };
   }, []);
-
-  console.log("current feedback:", feedback);
   
   return feedback;
 }
