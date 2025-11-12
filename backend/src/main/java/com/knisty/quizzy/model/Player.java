@@ -11,6 +11,7 @@ public class Player {
     private String id;
     private String name;
     private double score;
+    private Answer lastAnswer;
 
     public void updateScore(double value){
         score += value;
