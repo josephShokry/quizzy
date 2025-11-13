@@ -16,7 +16,7 @@ public class GameController {
     private final Game game;
 
     @PostMapping("/upload-questions")
-    public ResponseEntity<Integer> init(@RequestParam("file") MultipartFile file){
+    public ResponseEntity<Integer> uploadCSV(@RequestParam("file") MultipartFile file){
         try {
             int addedRoundsNumber = game.addRounds(file);
             return ResponseEntity.ok(addedRoundsNumber);

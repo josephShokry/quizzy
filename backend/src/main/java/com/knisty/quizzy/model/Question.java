@@ -10,10 +10,10 @@ import java.util.List;
 public class Question {
     private String questionText;
     private List<String> choices;
-    private int correctChoiceIndex;
+    private Answer correctAnswer;
 
 
-    public boolean isCorrectAnswer(int playerAnswerIndex) {
-        return playerAnswerIndex == correctChoiceIndex;
+    public boolean isCorrectAnswer(Answer playerAnswer) {
+        return correctAnswer.equals(playerAnswer);
     }
 }
