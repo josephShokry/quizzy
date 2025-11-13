@@ -1,0 +1,35 @@
+package com.knisty.quizzy.controller;
+
+import com.knisty.quizzy.model.DTO.AnswerDTO;
+import com.knisty.quizzy.model.DTO.PlayerDTO;
+import com.knisty.quizzy.model.Game;
+import com.knisty.quizzy.model.Player;
+import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+
+@RestController
+@AllArgsConstructor
+@RequestMapping("api/player")
+public class PlayerController {
+    private final Game game;
+
+    @PostMapping("/register")
+    public ResponseEntity<String> addPlayer(@RequestBody PlayerDTO playerDTO){
+        Player player = new Player(playerDTO.id, playerDTO.name, 0, null);
+        game.addPlayer(player);
+        return ResponseEntity.ok(player.getId());
+    }
+
+    @MessageMapping("/answer")  // client sends to /app/answer
+    public void answer(AnswerDTO answerDTO){
+        game.addAnswer(answerDTO.playerId, answerDTO.answerIndex, Timestamp.from(Instant.now()));
+    }
+}
