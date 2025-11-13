@@ -28,7 +28,7 @@ function GameRound({ round, setGameStatus, sendAnswer }: GameRoundProps) {
       <div className="max-w-2xl mx-auto">
         {/* Header with Timer */}
         <div className="flex justify-center mb-6">
-          <CountDownTimer seconds={round.time} />
+          <CountDownTimer seconds={round.timeLimit} />
         </div>
 
         {/* Question Section */}

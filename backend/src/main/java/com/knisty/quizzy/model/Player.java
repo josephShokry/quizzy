@@ -16,4 +16,9 @@ public class Player {
     public void updateScore(double value){
         score += value;
     }
+
+    public void setLastAnswerIfNotAnswered(Answer answer){
+        if(lastAnswer != null) return;
+        lastAnswer = answer;
+    }
 }

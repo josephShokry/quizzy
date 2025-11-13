@@ -4,21 +4,22 @@ import com.knisty.quizzy.service.WSBroadcastingService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Builder
 @Getter
 @AllArgsConstructor
 public class Round {
     private Question question;
-    private int time;
+    private int timeLimit;
     private int correctValue;
     private int wrongValue;
     private final WSBroadcastingService wsBroadcastingService;
@@ -38,6 +39,43 @@ public class Round {
 
         // Broadcast leaderboard
         wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
+    }
+
+    public static List<Round> extractRoundsFromCSV(MultipartFile file,
+                                                   WSBroadcastingService wsBroadcastingService) throws IOException {
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
+            return reader.lines()
+                    .skip(1) // skip header
+                    .map(line -> line.split(","))
+                    .filter(fields -> fields.length >= 9)
+                    .map(fields -> recordToRound(fields, wsBroadcastingService))
+                    .toList();
+        }
+    }
+
+    private static Round recordToRound(String[] fields, WSBroadcastingService wsBroadcastingService) {
+        Question question = new Question(
+                fields[0],
+                List.of(fields[1], fields[2], fields[3], fields[4]),
+                new Answer(Integer.parseInt(fields[5]))
+        );
+
+        return Round.builder()
+                .question(question)
+                .timeLimit(parseIntSafe(fields[6]))
+                .correctValue(parseIntSafe(fields[7]))
+                .wrongValue(parseIntSafe(fields[8]))
+                .wsBroadcastingService(wsBroadcastingService)
+                .build();
+    }
+
+    private static int parseIntSafe(String s) {
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     private void updateRoundScoresAndSendFeedback(Collection<Player> playerList){

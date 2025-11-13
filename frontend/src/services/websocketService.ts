@@ -208,7 +208,7 @@ export const wsService = new WebSocketService();
 export const apiService = {
   async registerPlayer(name: string): Promise<string> {
     try {
-      const response = await fetch('http://192.168.1.2:8080/register', {
+      const response = await fetch('http://192.168.1.2:8080/api/player/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({id: getPlayerId(), name, score: 0 }),
