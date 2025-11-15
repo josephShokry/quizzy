@@ -1,6 +1,9 @@
 import { Client, type StompSubscription } from '@stomp/stompjs';
 import { getPlayerId } from './RestCommunication';
 
+
+const BASE_URL = import.meta.env.VITE_BACKEND_URL
+
 type MessageCallback = (message: any) => void;
 
 class WebSocketService {
@@ -11,7 +14,7 @@ class WebSocketService {
 
   constructor() {
     this.client = new Client({
-      brokerURL: 'ws://192.168.1.2:8080/ws/websocket',
+      brokerURL: `ws://${BASE_URL}/ws/websocket`,
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
@@ -78,7 +81,7 @@ class WebSocketService {
       
       // Update broker URL with userId
       if (this.client) {
-        this.client.brokerURL = `ws://192.168.1.2:8080/ws/websocket?userId=${userId}`;
+        this.client.brokerURL = `ws://${BASE_URL}/ws/websocket?userId=${userId}`;
       }
       
       setTimeout(() => {
@@ -208,7 +211,7 @@ export const wsService = new WebSocketService();
 export const apiService = {
   async registerPlayer(name: string): Promise<string> {
     try {
-      const response = await fetch('http://192.168.1.2:8080/api/player/register', {
+      const response = await fetch(`http://${BASE_URL}/api/player/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({id: getPlayerId(), name, score: 0 }),
@@ -237,7 +240,7 @@ export const apiService = {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://192.168.1.2:8080/api/admin/upload-questions', {
+      const response = await fetch(`http://${BASE_URL}/api/admin/upload-questions`, {
         method: 'POST',
         body: formData,
       });
