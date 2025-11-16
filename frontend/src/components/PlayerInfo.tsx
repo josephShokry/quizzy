@@ -9,9 +9,9 @@ interface PlayerInfoProps {
 
 // Avatar options - you can customize these with different emoji or use image URLs
 const AVATARS = [
-  "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻",
-  "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵",
-  "🦄", "🦋", "🐝", "🐛", "🦀", "🐙", "🦈",
+  "😎", "🤓", "🤣", "🥸", "😜", "🤠", "😇",
+  "👦", "🧒", "🙃", "😈", "🤪", "🫣", "🤷‍♂️",
+  "👻", "🤡", "🧙‍♂️", "🦸‍♂️", "🕺", "💂‍♂️", "🦊"
 ];
 
 function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
