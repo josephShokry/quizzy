@@ -23,18 +23,8 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
     
     setIsLoading(true);
     try {
-      const playerId = await apiService.registerPlayer({ 
-        id: getPlayerId(), 
-        name: player.name, 
-        score: 0,
-        avatar: player.avatar 
-      });
-      onPlayerInfoSubmit({ 
-        id: playerId, 
-        name: player.name, 
-        score: 0,
-        avatar: player.avatar 
-      });
+      apiService.registerPlayer(player);
+      onPlayerInfoSubmit(player);
     } catch (error) {
       console.error('Registration error:', error);
       alert('Failed to register. Please try again.');
