@@ -1,6 +1,7 @@
 package com.knisty.quizzy.controller;
 
 import com.knisty.quizzy.model.Game;
+import com.knisty.quizzy.model.enums.GameStatus;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,11 @@ public class GameController {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @GetMapping("/game-status")
+    public ResponseEntity<GameStatus> gameStatus(){
+        return ResponseEntity.ok(game.getGameStatus());
     }
 
     @PostMapping("/start-game")

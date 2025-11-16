@@ -12,7 +12,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
-        config.enableSimpleBroker("/topic", "/user"); // server -> client
+        config.enableSimpleBroker("/topic", "/user", "/admin"); // server -> client
         config.setUserDestinationPrefix("/user");
         config.setApplicationDestinationPrefixes("/app"); // client -> server
     }

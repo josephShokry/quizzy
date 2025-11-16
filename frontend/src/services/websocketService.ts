@@ -33,6 +33,8 @@ class WebSocketService {
       // Subscribe to shared topics
       this.subscribeToQuestions();
       this.subscribeToLeaderboard();
+      //TODO: make this just for the admin user
+      this.subscribeToGameState();
 
       // Subscribe to private feedback if player is registered
       if (this.playerId) {
@@ -140,6 +142,22 @@ class WebSocketService {
     }
   }
 
+  private subscribeToGameState() {
+    const sub = this.client?.subscribe('/admin/game-state', (message) => {
+      try {
+        const gameState = JSON.parse(message.body);
+
+        this.notifyListeners('game-state', gameState);
+      } catch (e) {
+        console.error('Failed to parse question:', e);
+      }
+    });
+    
+    if (sub) {
+      this.subscriptions.set('game-state', sub);
+    }
+  }
+
   sendAnswer(answer: any) {
     if (!this.playerId) {
       console.error('❌ Cannot send answer: Player not registered yet!');
@@ -176,14 +194,14 @@ class WebSocketService {
   // Listener pattern for components to subscribe to events
   private listeners: Map<string, Set<MessageCallback>> = new Map();
 
-  addListener(event: 'question' | 'leaderboard' | 'feedback', callback: MessageCallback) {
+  addListener(event: 'question' | 'leaderboard' | 'feedback' | 'game-state', callback: MessageCallback) {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, new Set());
     }
     this.listeners.get(event)?.add(callback);
   }
 
-  removeListener(event: 'question' | 'leaderboard' | 'feedback', callback: MessageCallback) {
+  removeListener(event: 'question' | 'leaderboard' | 'feedback' | 'game-state', callback: MessageCallback) {
     this.listeners.get(event)?.delete(callback);
   }
 

@@ -1,4 +1,4 @@
-import { sendPostRequest } from "./RestCommunication";
+import { sendGetRequest, sendPostRequest } from "./RestCommunication";
 
 export function sendStartGameHttpRequest() {
   sendPostRequest('/api/admin/start-game', 'POST', null).then(data => {
@@ -30,4 +30,16 @@ export function sendEndGameHttpRequest() {
   }).catch(error => {
     console.error('Error ending game:', error);
   });
+}
+
+export function getGameStatusHttpRequest() {
+  return sendGetRequest('/api/admin/game-status', 'GET')
+    .then(data => {
+      console.log('Fetched game status successfully:', data);
+      return data;
+    })
+    .catch(error => {
+      console.error('Error fetching game status:', error);
+      throw error;
+    });
 }

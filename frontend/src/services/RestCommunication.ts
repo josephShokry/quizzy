@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-const API_BASE = "http://localhost:8080";
+const API_BASE = "http://localhost:8080"; //`http://${import.meta.env.BASE_URL}`;
 
 export function sendGetRequest(url: string, method: string) {
   return fetch(`${API_BASE}${url}`, { method }).then(response => {

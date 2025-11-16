@@ -1,58 +1,63 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Leaderboard from '../components/Leaderboard';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatsPanel';
-import { sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
+import { getGameStatusHttpRequest, sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
 import { useLeaderboard } from '../hooks/useLeaderboard';
+import { useWebSocket } from '../hooks/useWebSocket';
+import { useGameState } from '../hooks/useGameState';
 
-type GameStatus = 'idle' | 'running' | 'paused' | 'ended';
+type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
 function AdminPage() {
-  const [gameStatus, setGameStatus] = useState<GameStatus>('idle');
+  const [gameStatus, setGameStatus] = useState<GameStatus>('NOT_STARTED');
   const leaderboard = useLeaderboard();
-  // const currentRound = useSelector((state: any) => state.game.currentRound);
-  // const totalRounds = useSelector((state: any) => state.game.totalRounds);
-  // const connectedPlayers = useSelector((state: any) => state.game.connectedPlayers);
-  
+  const stats = useGameState();
+  const { } = useWebSocket();
+
+  useEffect(() => {
+    getGameStatusHttpRequest().then(data => {
+      setGameStatus(data);
+      console.log(data);
+    }).catch(error => {
+      console.error('Error fetching initial game status:', error);
+    });
+  }, []);
 
   const handleStartGame = () => {
-    setGameStatus('running');
+    setGameStatus('RUNNING');
     console.log('Game started');
     sendStartGameHttpRequest();
   };
 
   const handlePauseGame = () => {
-    setGameStatus('paused');
+    setGameStatus('STOPPED');
     console.log('Game paused');
     sendPauseGameHttpRequest();
   };
 
   const handleResumeGame = () => {
-    setGameStatus('running');
+    setGameStatus('RUNNING');
     console.log('Game resumed');
     sendResumeGameHttpRequest();
   };
 
   const handleEndGame = () => {
-    setGameStatus('ended');
+    setGameStatus('ENDED');
     console.log('Game ended');
     sendEndGameHttpRequest();
   };
 
   const handleCSVUpload = async (file: File) => {
     console.log('Uploading CSV:', file.name);
-    // TODO: Send CSV file to Spring Boot server
-    // Example:
     const formData = new FormData();
     formData.append('file', file);
-    const response = await fetch('http://localhost:8080/api/admin/upload-questions', {
+    const response = await fetch(`http://${import.meta.env.VITE_BACKEND_URL}/api/admin/upload-questions`, {
       method: 'POST',
       body: formData
     });
     const data = await response.json();
-    console.log(data)
-    // setStats(prev => ({ ...prev, totalRounds: data.totalRounds }));
   };
 
   return (
@@ -80,7 +85,7 @@ function AdminPage() {
 
       {/* Stats Cards */}
       <div className="mb-6">
-        <GameStatsPanel stats={{currentRound:0, totalRounds:0, connectedPlayers:0}} />
+        <GameStatsPanel stats={stats} />
       </div>
 
       {/* Main Content Grid */}
