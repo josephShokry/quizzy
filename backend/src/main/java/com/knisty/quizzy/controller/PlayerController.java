@@ -23,7 +23,7 @@ public class PlayerController {
 
     @PostMapping("/register")
     public ResponseEntity<String> addPlayer(@RequestBody PlayerDTO playerDTO){
-        Player player = new Player(playerDTO.id, playerDTO.name, 0, null);
+        Player player = new Player(playerDTO.id, playerDTO.name, 0, null, playerDTO.avatar);
         game.addPlayer(player);
         return ResponseEntity.ok(player.getId());
     }

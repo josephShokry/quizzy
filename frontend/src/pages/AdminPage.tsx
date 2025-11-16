@@ -58,6 +58,7 @@ function AdminPage() {
       body: formData
     });
     const data = await response.json();
+    console.log('Upload response:', data);
   };
 
   return (
