@@ -1,5 +1,6 @@
 package com.knisty.quizzy.model;
 
+import com.knisty.quizzy.model.DTO.GameStateDTO;
 import com.knisty.quizzy.model.enums.GameStatus;
 import com.knisty.quizzy.service.WSBroadcastingService;
 import lombok.Getter;
@@ -18,6 +19,7 @@ public class Game {
     private final Map<String, Player> players;
     private final List<Round> gameRounds;
     private Iterator<Round> gameRoundIterator;
+    private int currentRoundNumber = 0;
 
     public Game(WSBroadcastingService WSBroadcastingService) {
         this.wsBroadcastingService = WSBroadcastingService;
@@ -29,16 +31,14 @@ public class Game {
 
     public String addPlayer(Player player){
         players.putIfAbsent(player.getId(), player);
+        wsBroadcastingService.sendGameState(this);
         return player.getId();
-    }
-
-    public void addRound(Round round){
-        gameRounds.add(round);
     }
 
     public int addRounds(MultipartFile file) throws IOException {
         List<Round> roundList = Round.extractRoundsFromCSV(file, wsBroadcastingService);
-        roundList.forEach(this::addRound);
+        gameRounds.addAll(roundList);
+        wsBroadcastingService.sendGameState(this);
         return roundList.size();
     }
 
@@ -52,6 +52,7 @@ public class Game {
     public void start() throws InterruptedException {
         gameStatus = GameStatus.RUNNING;
         gameRoundIterator = gameRounds.iterator();
+        currentRoundNumber = 0;
         run();
     }
 
@@ -69,12 +70,22 @@ public class Game {
         gameRoundIterator = null;
     }
 
+    public GameStateDTO getGameState() {
+        return GameStateDTO.builder()
+                .totalRounds(gameRounds.size())
+                .currentRoundNumber(currentRoundNumber)
+                .numberOfPlayers(players.size())
+                .build();
+    }
+
     private void run() throws InterruptedException {
         while(getGameStatus().equals(GameStatus.RUNNING)){
             if(!gameRoundIterator.hasNext()){
                 end();
                 break;
             }
+            currentRoundNumber++;
+            wsBroadcastingService.sendGameState(this);
             Round round = gameRoundIterator.next();
             round.start();
             Thread.sleep(round.getTimeLimit() * 1000L);

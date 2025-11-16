@@ -1,5 +1,5 @@
 
-type GameStatus = 'idle' | 'running' | 'paused' | 'ended';
+type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
 function GameControls({ status, onStart, onPause, onResume, onEnd 
 }: { 
@@ -16,17 +16,17 @@ function GameControls({ status, onStart, onPause, onResume, onEnd
       <div className="flex items-center gap-4">
         {/* Game Status Badge */}
         <div className={`px-4 py-2 rounded-full font-semibold ${
-          status === 'idle' ? 'bg-gray-200 text-gray-700' :
-          status === 'running' ? 'bg-green-100 text-green-700' :
-          status === 'paused' ? 'bg-yellow-100 text-yellow-700' :
+          status === 'NOT_STARTED' ? 'bg-gray-200 text-gray-700' :
+          status === 'RUNNING' ? 'bg-green-100 text-green-700' :
+          status === 'STOPPED' ? 'bg-yellow-100 text-yellow-700' :
           'bg-red-100 text-red-700'
         }`}>
-          Status: {status.toUpperCase()}
+          Status: {status}
         </div>
 
         {/* Control Buttons */}
         <div className="flex gap-3 flex-1 justify-end">
-          {status === 'idle' && (
+          {status === 'NOT_STARTED' && (
             <button
               onClick={onStart}
               className="flex items-center gap-2 bg-linear-to-r from-green-500 to-green-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all"
@@ -38,7 +38,7 @@ function GameControls({ status, onStart, onPause, onResume, onEnd
             </button>
           )}
 
-          {status === 'running' && (
+          {status === 'RUNNING' && (
             <button
               onClick={onPause}
               className="flex items-center gap-2 bg-linear-to-r from-yellow-500 to-yellow-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all"
@@ -50,7 +50,7 @@ function GameControls({ status, onStart, onPause, onResume, onEnd
             </button>
           )}
 
-          {status === 'paused' && (
+          {status === 'STOPPED' && (
             <button
               onClick={onResume}
               className="flex items-center gap-2 bg-linear-to-r from-blue-500 to-blue-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all"
@@ -62,7 +62,7 @@ function GameControls({ status, onStart, onPause, onResume, onEnd
             </button>
           )}
 
-          {(status === 'running' || status === 'paused') && (
+          {(status === 'RUNNING' || status === 'STOPPED') && (
             <button
               onClick={onEnd}
               className="flex items-center gap-2 bg-linear-to-r from-red-500 to-red-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all"

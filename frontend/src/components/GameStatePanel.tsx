@@ -1,10 +1,7 @@
-interface GameStats {
-  currentRound: number;
-  totalRounds: number;
-  connectedPlayers: number;
-}
+import type { GameState } from "../models/GameState";
 
-function GameStatsPanel({ stats }: { stats: GameStats }) {
+
+function GameStatsPanel({ state }: { state: GameState }) {
   return (
     <div className="grid grid-cols-3 gap-4">
       <div className="bg-linear-to-br from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white">
@@ -14,7 +11,7 @@ function GameStatsPanel({ stats }: { stats: GameStats }) {
           </svg>
           <h3 className="text-sm font-semibold opacity-90">Current Round</h3>
         </div>
-        <p className="text-4xl font-bold">{stats.currentRound}</p>
+        <p className="text-4xl font-bold">{state.currentRoundNumber}</p>
       </div>
 
       <div className="bg-linear-to-br from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white">
@@ -24,7 +21,7 @@ function GameStatsPanel({ stats }: { stats: GameStats }) {
           </svg>
           <h3 className="text-sm font-semibold opacity-90">Total Rounds</h3>
         </div>
-        <p className="text-4xl font-bold">{stats.totalRounds}</p>
+        <p className="text-4xl font-bold">{state.totalRounds}</p>
       </div>
 
       <div className="bg-linear-to-br from-green-500 to-green-600 rounded-2xl shadow-lg p-6 text-white">
@@ -34,7 +31,7 @@ function GameStatsPanel({ stats }: { stats: GameStats }) {
           </svg>
           <h3 className="text-sm font-semibold opacity-90">Connected Players</h3>
         </div>
-        <p className="text-4xl font-bold">{stats.connectedPlayers}</p>
+        <p className="text-4xl font-bold">{state.numberOfPlayers}</p>
       </div>
     </div>
   );
