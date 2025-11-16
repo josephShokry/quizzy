@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Leaderboard from '../components/Leaderboard';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
-import GameStatsPanel from '../components/GameStatsPanel';
+import GameStatsPanel from '../components/GameStatePanel';
 import { getGameStatusHttpRequest, sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { useWebSocket } from '../hooks/useWebSocket';
@@ -13,7 +13,7 @@ type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 function AdminPage() {
   const [gameStatus, setGameStatus] = useState<GameStatus>('NOT_STARTED');
   const leaderboard = useLeaderboard();
-  const stats = useGameState();
+  const state = useGameState();
   const { } = useWebSocket();
 
   useEffect(() => {
@@ -85,7 +85,7 @@ function AdminPage() {
 
       {/* Stats Cards */}
       <div className="mb-6">
-        <GameStatsPanel stats={stats} />
+        <GameStatsPanel state={state} />
       </div>
 
       {/* Main Content Grid */}
