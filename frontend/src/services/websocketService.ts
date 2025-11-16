@@ -1,5 +1,6 @@
 import { Client, type StompSubscription } from '@stomp/stompjs';
 import { getPlayerId } from './RestCommunication';
+import type { Player } from '../models/player';
 
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL
@@ -227,12 +228,12 @@ export const wsService = new WebSocketService();
 
 // API service for REST calls
 export const apiService = {
-  async registerPlayer(name: string): Promise<string> {
+  async registerPlayer(player: Player): Promise<string> {
     try {
       const response = await fetch(`http://${BASE_URL}/api/player/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({id: getPlayerId(), name, score: 0 }),
+        body: JSON.stringify(player),
       });
 
       if (!response.ok) {
