@@ -42,11 +42,12 @@ public class Game {
         return roundList.size();
     }
 
-    public void addAnswer(String playerId, Integer answerInd, Timestamp submissionTime){
+    public void addPlayerAnswer(String playerId, Integer answerInd, Timestamp submissionTime){
         //TODO: throw exception if the playerId is not found
         // I think the round should has setAnswer(playerId, answerInd, submissionTime) and it has a state of the players answers
-        Player player = players.get(playerId);
-        player.setLastAnswerIfNotAnswered(new Answer(answerInd, submissionTime));
+
+        Round round = gameRounds.get(currentRoundNumber - 1);
+        round.addPlayerAnswer(playerId, new Answer(answerInd, submissionTime));
     }
 
     public void start() throws InterruptedException {

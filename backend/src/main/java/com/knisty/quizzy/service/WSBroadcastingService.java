@@ -1,5 +1,6 @@
 package com.knisty.quizzy.service;
 
+import com.knisty.quizzy.model.DTO.FeedbackDTO;
 import com.knisty.quizzy.model.Game;
 import com.knisty.quizzy.model.Player;
 import com.knisty.quizzy.model.Round;
@@ -18,8 +19,8 @@ public class WSBroadcastingService {
     private static String ROUNDS_WS_PATH = "/topic/questions";
     private static String GAME_STATE_WS_PATH = "/admin/game-state";
 
-    public void sendFeedback(String playerId, boolean isCorrect){
-        sendToPlayer(playerId, FEEDBACK_WS_PATH, isCorrect);
+    public void sendFeedback(String playerId, FeedbackDTO feedbackDTO){
+        sendToPlayer(playerId, FEEDBACK_WS_PATH, feedbackDTO);
     }
 
     public void broadcastLeaderboard(List<Player> sortedPlayers){

@@ -23,13 +23,13 @@ public class PlayerController {
 
     @PostMapping("/register")
     public ResponseEntity<String> addPlayer(@RequestBody PlayerDTO playerDTO){
-        Player player = new Player(playerDTO.id, playerDTO.name, 0, null, playerDTO.avatar);
+        Player player = new Player(playerDTO.id, playerDTO.name, 0, playerDTO.avatar);
         game.addPlayer(player);
         return ResponseEntity.ok(player.getId());
     }
 
     @MessageMapping("/answer")  // client sends to /app/answer
     public void answer(AnswerDTO answerDTO){
-        game.addAnswer(answerDTO.playerId, answerDTO.answerIndex, Timestamp.from(Instant.now()));
+        game.addPlayerAnswer(answerDTO.playerId, answerDTO.answerIndex, Timestamp.from(Instant.now()));
     }
 }
