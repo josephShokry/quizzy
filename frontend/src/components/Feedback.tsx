@@ -1,10 +1,5 @@
+import type { AnswerStat } from '../models/answerStat';
 import AnswerStatsFeedback from './AnswerStatsFeedback';
-
-interface AnswerStat {
-  answer: string;
-  percentage: number;
-  count: number;
-}
 
 interface FeedbackWithLeaderboardProps {
   correctAnswerIndex: number;
@@ -12,11 +7,7 @@ interface FeedbackWithLeaderboardProps {
   answerStats: AnswerStat[];
 }
 
-function FeedbackWithLeaderboard({ 
-  correctAnswerIndex, 
-  userAnswerIndex,
-  answerStats
-}: FeedbackWithLeaderboardProps) {
+function FeedbackWithLeaderboard({ correctAnswerIndex, userAnswerIndex, answerStats }: FeedbackWithLeaderboardProps) {
   return (
     <div className="min-h-screen bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 p-4 md:p-6">
       <div className="max-w-6xl mx-auto">

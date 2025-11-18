@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public class Choice {
-    private String choiceText;
+    private final String choiceText;
     private Integer votes;
 
     public Choice(String choiceText){

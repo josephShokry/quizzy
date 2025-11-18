@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 @Getter
@@ -42,11 +43,10 @@ public class Game {
         return roundList.size();
     }
 
-    public void addPlayerAnswer(String playerId, Integer answerInd, Timestamp submissionTime){
+    public void addPlayerAnswer(String playerId, Integer answerInd){
         //TODO: throw exception if the playerId is not found
-        // I think the round should has setAnswer(playerId, answerInd, submissionTime) and it has a state of the players answers
-
-        Round round = gameRounds.get(currentRoundNumber - 1);
+        Round round = getCurrentRound();
+        Timestamp submissionTime = Timestamp.from(Instant.now());
         round.addPlayerAnswer(playerId, new Answer(answerInd, submissionTime));
     }
 
@@ -77,6 +77,10 @@ public class Game {
                 .currentRoundNumber(currentRoundNumber)
                 .numberOfPlayers(players.size())
                 .build();
+    }
+
+    private Round getCurrentRound(){
+        return gameRounds.get(currentRoundNumber - 1);
     }
 
     private void run() throws InterruptedException {

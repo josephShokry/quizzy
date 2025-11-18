@@ -1,10 +1,5 @@
 import { useState, useEffect } from "react";
-
-interface AnswerStat {
-  answer: string;
-  percentage: number;
-  count: number;
-}
+import type { AnswerStat } from "../models/answerStat";
 
 interface AnswerStatsFeedbackProps {
   answerStats: AnswerStat[];
