@@ -1,4 +1,9 @@
 export interface Question {
     questionText: string;
-    choices: string[];
+    choices: Choice[];
+}
+
+export interface Choice {
+    choiceText: string;
+    votes: number;
 }

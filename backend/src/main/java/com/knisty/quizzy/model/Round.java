@@ -1,5 +1,6 @@
 package com.knisty.quizzy.model;
 
+import com.knisty.quizzy.model.DTO.FeedbackDTO;
 import com.knisty.quizzy.service.WSBroadcastingService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,10 +10,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.sql.Timestamp;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.*;
+import java.util.stream.Stream;
 
 @Builder
 @Getter
@@ -55,10 +54,15 @@ public class Round {
     }
 
     private static Round recordToRound(String[] fields, WSBroadcastingService wsBroadcastingService) {
+        List<Choice> choices = Stream.of(fields[1], fields[2], fields[3], fields[4])
+                .map(Choice::new)
+                .toList();
+
         Question question = new Question(
                 fields[0],
-                List.of(fields[1], fields[2], fields[3], fields[4]),
-                new Answer(Integer.parseInt(fields[5]))
+                new Answer(Integer.parseInt(fields[5])),
+                choices,
+                new HashMap<>()
         );
 
         return Round.builder()
@@ -79,30 +83,23 @@ public class Round {
     }
 
     private void updateRoundScoresAndSendFeedback(Collection<Player> playerList){
+        FeedbackDTO feedbackDTO = new FeedbackDTO(
+                question.getCorrectAnswer().getAnswerIndex(), null, question.getChoices());
+
         playerList.forEach((player -> {
-            boolean isCorrectAnswer = this.isCorrectAnswer(player.getLastAnswer());
-            updatePlayerScore(player, isCorrectAnswer);
-            wsBroadcastingService.sendFeedback(player.getId(), isCorrectAnswer);
-            player.setLastAnswer(null);
+            if(question.isPlayerCorrect(player.getId())){
+                player.updateScore(correctValue + question.getPlayerFastSubmissionBonus(player.getId()));
+                feedbackDTO.playerAnswerIndex = question.getPlayerAnswer(player.getId()).getAnswerIndex();
+            }
+            else{
+                player.updateScore(-wrongValue);
+            }
+            wsBroadcastingService.sendFeedback(player.getId(), feedbackDTO);
         }));
     }
 
-    private void updatePlayerScore(Player player, Boolean isCorrect) {
-        Answer playerAnswer = player.getLastAnswer();
-        int score = (isCorrect)
-                ? getCorrectScore(playerAnswer.getSubmissionTime())
-                : -wrongValue;
-
-        player.updateScore(score);
-    }
-
-    private int getCorrectScore(Timestamp submissionTime) {
-        int secondsTaken = Math.toIntExact(Duration.between(submissionTime.toInstant(), Instant.now()).getSeconds());
-        return correctValue + secondsTaken; // Reward faster answers
-    }
-
-    private boolean isCorrectAnswer(Answer playerAnswer) {
-        return question.isCorrectAnswer(playerAnswer);
+    public void addPlayerAnswer(String playerId, Answer answer) {
+        question.addPlayerAnswer(playerId, answer);
     }
 }
 
