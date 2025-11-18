@@ -30,14 +30,6 @@ public class Round {
     public void end(Map<String, Player> playersMap) {
         // Update scores and send feedback
         updateRoundScoresAndSendFeedback(playersMap.values());
-
-        // Create a sorted list of players by score (descending)
-        List<Player> sortedPlayers = playersMap.values().stream()
-                .sorted(Comparator.comparingDouble(Player::getScore).reversed())
-                .toList();
-
-        // Broadcast leaderboard
-        wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
     }
 
     public static List<Round> extractRoundsFromCSV(MultipartFile file,

@@ -97,5 +97,16 @@ public class Game {
             round.end(players);
             Thread.sleep(5000L);
         }
+        sortAndBroadcastLeaderboard();
+    }
+
+    private void sortAndBroadcastLeaderboard(){
+        // Create a sorted list of players by score (descending)
+        List<Player> sortedPlayers = players.values().stream()
+                .sorted(Comparator.comparingDouble(Player::getScore).reversed())
+                .toList();
+
+        // Broadcast leaderboard
+        wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
     }
 }
