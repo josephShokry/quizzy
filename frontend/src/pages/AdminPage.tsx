@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import Leaderboard from '../components/Leaderboard';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatePanel';
@@ -7,6 +6,7 @@ import { getGameStatusHttpRequest, sendEndGameHttpRequest, sendPauseGameHttpRequ
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { useGameState } from '../hooks/useGameState';
+import Leaderboard from '../components/Leaderboard';
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
@@ -93,7 +93,7 @@ function AdminPage() {
       <div className="grid grid-cols-3 gap-6">
         {/* Left Column - Leaderboard */}
         <div className="col-span-1 bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 rounded-2xl shadow-lg p-6">
-          <Leaderboard leaderboard={leaderboard}/>
+          <Leaderboard leaderboard={leaderboard || []} showPodium={false}/>
         </div>
 
         {/* Right Column - Controls & Upload */}
