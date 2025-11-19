@@ -78,16 +78,17 @@ public class Round {
         FeedbackDTO feedbackDTO = new FeedbackDTO(
                 question.getCorrectAnswer().getAnswerIndex(), null, question.getChoices());
 
-        playerList.forEach((player -> {
-            if(question.isPlayerCorrect(player.getId())){
+        for(Player player: playerList) {
+            if (question.isPlayerCorrect(player.getId())) {
                 player.updateScore(correctValue + question.getPlayerFastSubmissionBonus(player.getId()));
-                feedbackDTO.playerAnswerIndex = question.getPlayerAnswer(player.getId()).getAnswerIndex();
             }
-            else{
+            else {
                 player.updateScore(-wrongValue);
             }
+            Answer playerAnswer = question.getPlayerAnswer(player.getId());
+            feedbackDTO.playerAnswerIndex = (playerAnswer != null) ? playerAnswer.getAnswerIndex() : null;
             wsBroadcastingService.sendFeedback(player.getId(), feedbackDTO);
-        }));
+        }
     }
 
     public void addPlayerAnswer(String playerId, Answer answer) {
