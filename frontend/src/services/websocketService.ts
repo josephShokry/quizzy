@@ -1,5 +1,9 @@
 import { Client, type StompSubscription } from '@stomp/stompjs';
 import { getPlayerId } from './RestCommunication';
+import type { Player } from '../models/player';
+
+
+const BASE_URL = import.meta.env.VITE_BACKEND_URL
 
 type MessageCallback = (message: any) => void;
 
@@ -11,7 +15,7 @@ class WebSocketService {
 
   constructor() {
     this.client = new Client({
-      brokerURL: 'ws://192.168.1.2:8080/ws/websocket',
+      brokerURL: `ws://${BASE_URL}/ws/websocket`,
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
@@ -30,6 +34,8 @@ class WebSocketService {
       // Subscribe to shared topics
       this.subscribeToQuestions();
       this.subscribeToLeaderboard();
+      //TODO: make this just for the admin user
+      this.subscribeToGameState();
 
       // Subscribe to private feedback if player is registered
       if (this.playerId) {
@@ -78,7 +84,7 @@ class WebSocketService {
       
       // Update broker URL with userId
       if (this.client) {
-        this.client.brokerURL = `ws://192.168.1.2:8080/ws/websocket?userId=${userId}`;
+        this.client.brokerURL = `ws://${BASE_URL}/ws/websocket?userId=${userId}`;
       }
       
       setTimeout(() => {
@@ -137,6 +143,22 @@ class WebSocketService {
     }
   }
 
+  private subscribeToGameState() {
+    const sub = this.client?.subscribe('/admin/game-state', (message) => {
+      try {
+        const gameState = JSON.parse(message.body);
+
+        this.notifyListeners('game-state', gameState);
+      } catch (e) {
+        console.error('Failed to parse question:', e);
+      }
+    });
+    
+    if (sub) {
+      this.subscriptions.set('game-state', sub);
+    }
+  }
+
   sendAnswer(answer: any) {
     if (!this.playerId) {
       console.error('❌ Cannot send answer: Player not registered yet!');
@@ -173,14 +195,14 @@ class WebSocketService {
   // Listener pattern for components to subscribe to events
   private listeners: Map<string, Set<MessageCallback>> = new Map();
 
-  addListener(event: 'question' | 'leaderboard' | 'feedback', callback: MessageCallback) {
+  addListener(event: 'question' | 'leaderboard' | 'feedback' | 'game-state', callback: MessageCallback) {
     if (!this.listeners.has(event)) {
       this.listeners.set(event, new Set());
     }
     this.listeners.get(event)?.add(callback);
   }
 
-  removeListener(event: 'question' | 'leaderboard' | 'feedback', callback: MessageCallback) {
+  removeListener(event: 'question' | 'leaderboard' | 'feedback' | 'game-state', callback: MessageCallback) {
     this.listeners.get(event)?.delete(callback);
   }
 
@@ -206,12 +228,12 @@ export const wsService = new WebSocketService();
 
 // API service for REST calls
 export const apiService = {
-  async registerPlayer(name: string): Promise<string> {
+  async registerPlayer(player: Player): Promise<string> {
     try {
-      const response = await fetch('http://192.168.1.2:8080/api/player/register', {
+      const response = await fetch(`http://${BASE_URL}/api/player/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({id: getPlayerId(), name, score: 0 }),
+        body: JSON.stringify(player),
       });
 
       if (!response.ok) {
@@ -237,7 +259,7 @@ export const apiService = {
       const formData = new FormData();
       formData.append('file', file);
 
-      const response = await fetch('http://192.168.1.2:8080/api/admin/upload-questions', {
+      const response = await fetch(`http://${BASE_URL}/api/admin/upload-questions`, {
         method: 'POST',
         body: formData,
       });

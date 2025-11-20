@@ -1,13 +1,9 @@
 import { useState } from "react";
 import type { Question } from "../models/question";
 
-function QuestionComponent({ 
-  question, 
-  onAnswerSelect 
-}: { 
-  question: Question;
-  onAnswerSelect: (index: number) => void;
-}) {
+function QuestionComponent({ question, onAnswerSelect }: 
+  { question: Question; onAnswerSelect: (index: number) => void; }) {
+    
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
 
   const handleChoiceClick = (index: number) => {
@@ -38,7 +34,7 @@ function QuestionComponent({
               <span className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 font-bold text-sm">
                 {String.fromCharCode(65 + index)}
               </span>
-              <span className="flex-1">{choice}</span>
+              <span className="flex-1">{choice.choiceText}</span>
             </div>
           </button>
         ))}

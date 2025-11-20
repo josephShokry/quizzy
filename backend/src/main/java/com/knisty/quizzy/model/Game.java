@@ -1,5 +1,6 @@
 package com.knisty.quizzy.model;
 
+import com.knisty.quizzy.model.DTO.GameStateDTO;
 import com.knisty.quizzy.model.enums.GameStatus;
 import com.knisty.quizzy.service.WSBroadcastingService;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 
 @Getter
@@ -18,6 +20,7 @@ public class Game {
     private final Map<String, Player> players;
     private final List<Round> gameRounds;
     private Iterator<Round> gameRoundIterator;
+    private int currentRoundNumber = 0;
 
     public Game(WSBroadcastingService WSBroadcastingService) {
         this.wsBroadcastingService = WSBroadcastingService;
@@ -29,29 +32,28 @@ public class Game {
 
     public String addPlayer(Player player){
         players.putIfAbsent(player.getId(), player);
+        wsBroadcastingService.sendGameState(this);
         return player.getId();
-    }
-
-    public void addRound(Round round){
-        gameRounds.add(round);
     }
 
     public int addRounds(MultipartFile file) throws IOException {
         List<Round> roundList = Round.extractRoundsFromCSV(file, wsBroadcastingService);
-        roundList.forEach(this::addRound);
+        gameRounds.addAll(roundList);
+        wsBroadcastingService.sendGameState(this);
         return roundList.size();
     }
 
-    public void addAnswer(String playerId, Integer answerInd, Timestamp submissionTime){
+    public void addPlayerAnswer(String playerId, Integer answerInd){
         //TODO: throw exception if the playerId is not found
-        // I think the round should has setAnswer(playerId, answerInd, submissionTime) and it has a state of the players answers
-        Player player = players.get(playerId);
-        player.setLastAnswerIfNotAnswered(new Answer(answerInd, submissionTime));
+        Round round = getCurrentRound();
+        Timestamp submissionTime = Timestamp.from(Instant.now());
+        round.addPlayerAnswer(playerId, new Answer(answerInd, submissionTime));
     }
 
     public void start() throws InterruptedException {
         gameStatus = GameStatus.RUNNING;
         gameRoundIterator = gameRounds.iterator();
+        currentRoundNumber = 0;
         run();
     }
 
@@ -69,17 +71,42 @@ public class Game {
         gameRoundIterator = null;
     }
 
+    public GameStateDTO getGameState() {
+        return GameStateDTO.builder()
+                .totalRounds(gameRounds.size())
+                .currentRoundNumber(currentRoundNumber)
+                .numberOfPlayers(players.size())
+                .build();
+    }
+
+    private Round getCurrentRound(){
+        return gameRounds.get(currentRoundNumber - 1);
+    }
+
     private void run() throws InterruptedException {
         while(getGameStatus().equals(GameStatus.RUNNING)){
             if(!gameRoundIterator.hasNext()){
                 end();
                 break;
             }
+            currentRoundNumber++;
+            wsBroadcastingService.sendGameState(this);
             Round round = gameRoundIterator.next();
             round.start();
             Thread.sleep(round.getTimeLimit() * 1000L);
             round.end(players);
             Thread.sleep(5000L);
         }
+        sortAndBroadcastLeaderboard();
+    }
+
+    private void sortAndBroadcastLeaderboard(){
+        // Create a sorted list of players by score (descending)
+        List<Player> sortedPlayers = players.values().stream()
+                .sorted(Comparator.comparingDouble(Player::getScore).reversed())
+                .toList();
+
+        // Broadcast leaderboard
+        wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
     }
 }

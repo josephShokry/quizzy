@@ -6,6 +6,7 @@ import { useQuestion } from "../hooks/useQuestion";
 import { useEffect, useState } from "react";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 import { getPlayerId } from "../services/RestCommunication";
+import Leaderboard from "./Leaderboard";
 
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING_ROUND' | 'WAITING_ROUND_END' | 'SHOWING_FEEDBACK' | 'SHOWING_LEADERBOARD' | 'ENDED';
@@ -32,19 +33,74 @@ function GameLobby({sendAnswer} : GameLobbyProps) {
     }
   }, [feedback]);
 
+  useEffect(() => {
+    if (leaderboard) {
+      setGameStatus('SHOWING_LEADERBOARD')
+    }
+  }, [leaderboard]);
+
   const setGameStatusToWaitingRoundEnd = () => {
     setGameStatus('WAITING_ROUND_END')
   }
-  
-  return (
-    <div>
-        {gameStatus === 'NOT_STARTED' && <WaitingComponent />}
-        {gameStatus === 'RUNNING_ROUND' && <GameRound round={question} setGameStatus={setGameStatusToWaitingRoundEnd} sendAnswer={sendAnswer}/>}
-        {gameStatus === 'WAITING_ROUND_END' && <WaitingComponent message="Waiting for other players to finish the round..." isRoundWaiting={true} />}
-        {gameStatus === 'SHOWING_FEEDBACK' && <Feedback isCorrect={feedback?.data} correctAnswer='mock' leaderboard={leaderboard} currentPlayerId={getPlayerId()}/>}
-        {gameStatus === 'ENDED' && <p>The game has ended. Thank you for playing!</p>}
-    </div>
-  );
+
+  const convertAnswerFrequencies = (choices: { choiceText: string; votes: number }[]) => {
+    const totalVotes = choices.reduce((sum, choice) => sum + choice.votes, 0);
+
+    return choices.map((choice) => ({
+      answer: choice.choiceText,
+      count: choice.votes,
+      percentage: totalVotes > 0 ? Math.round((choice.votes / totalVotes) * 100) : 0
+    }));
+  };
+
+  const renderView = () => {
+    switch (gameStatus) {
+      case 'NOT_STARTED':
+        return <WaitingComponent />;
+
+      case 'RUNNING_ROUND':
+        return (
+          <GameRound
+            round={question}
+            setGameStatus={setGameStatusToWaitingRoundEnd}
+            sendAnswer={sendAnswer}
+          />
+        );
+
+      case 'WAITING_ROUND_END':
+        return (
+          <WaitingComponent
+            message="Waiting for other players to finish the round..."
+            isRoundWaiting
+          />
+        );
+
+      case 'SHOWING_FEEDBACK':
+        return (
+          <Feedback
+            correctAnswerIndex={feedback?.data.correctAnswerIndex}
+            userAnswerIndex={feedback?.data.playerAnswerIndex}
+            answerStats={convertAnswerFrequencies(feedback?.data.choices)}
+          />
+        );
+
+      case 'SHOWING_LEADERBOARD':
+        return (
+          <Leaderboard
+            leaderboard={leaderboard || []}
+            currentPlayerId={getPlayerId()}
+          />
+        );
+
+      case 'ENDED':
+        return <p>The game has ended. Thank you for playing!</p>;
+
+      default:
+        return <p>Unknown game status. ${gameStatus}</p>;
+    }
+  };
+
+  return <div>{renderView()}</div>;
 }
 
 export default GameLobby;
