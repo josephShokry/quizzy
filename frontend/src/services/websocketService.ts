@@ -39,7 +39,7 @@ class WebSocketService {
 
       // Subscribe to private feedback if player is registered
       if (this.playerId) {
-        this.subscribeToFeedback(this.playerId);
+        this.subscribeToFeedback(getGameIdFromLocalStorage()!, this.playerId);
       }
     };
 
@@ -95,7 +95,7 @@ class WebSocketService {
 
 
   private subscribeToQuestions() {
-    const sub = this.client?.subscribe('/topic/questions', (message) => {
+    const sub = this.client?.subscribe(`/topic/game/${getGameIdFromLocalStorage()}/questions`, (message) => {
       try {
         const question = JSON.parse(message.body);
 
@@ -111,7 +111,7 @@ class WebSocketService {
   }
 
   private subscribeToLeaderboard() {
-    const sub = this.client?.subscribe('/topic/leaderboard', (message) => {
+    const sub = this.client?.subscribe(`/topic/game/${getGameIdFromLocalStorage()}/leaderboard`, (message) => {
       try {
         const leaderboard = JSON.parse(message.body);
         this.notifyListeners('leaderboard', leaderboard);
@@ -125,8 +125,8 @@ class WebSocketService {
     }
   }
 
-  private subscribeToFeedback(userId: string) {
-    const subPath = `/user/${userId}/feedback`;
+  private subscribeToFeedback(gameId: string, userId: string) {
+    const subPath = `/user/${userId}/game/${gameId}/feedback`;
     console.log(`👂 Subscribing to private feedback channel: ${subPath}`);
 
     const sub = this.client?.subscribe(subPath, (message) => {
@@ -147,7 +147,6 @@ class WebSocketService {
     const sub = this.client?.subscribe(`/admin/game/${getGameIdFromLocalStorage()}/state`, (message) => {
       try {
         const gameState = JSON.parse(message.body);
-
         this.notifyListeners('game-state', gameState);
       } catch (e) {
         console.error('Failed to parse question:', e);
@@ -171,7 +170,7 @@ class WebSocketService {
     }
 
     this.client?.publish({
-      destination: '/app/answer',
+      destination: `/app/${getGameIdFromLocalStorage()}/answer`,
       body: JSON.stringify(answer),
     });
 
@@ -228,9 +227,9 @@ export const wsService = new WebSocketService();
 
 // API service for REST calls
 export const apiService = {
-  async registerPlayer(player: Player): Promise<string> {
+  async registerPlayer(roomId: string, player: Player): Promise<string> {
     try {
-      const response = await fetch(`http://${BASE_URL}/api/player/register`, {
+      const response = await fetch(`http://${BASE_URL}/api/player/${roomId}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(player),

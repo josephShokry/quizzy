@@ -23,13 +23,13 @@ public class Round {
     private int wrongValue;
     private final WSBroadcastingService wsBroadcastingService;
 
-    public void start() {
-        wsBroadcastingService.broadcastRound(this); //TODO: use object mapper or map struct to send a DTO instead of POJO
+    public void start(String gameId) {
+        wsBroadcastingService.broadcastRound(gameId,this); //TODO: use object mapper or map struct to send a DTO instead of POJO
     }
 
-    public void end(Map<String, Player> playersMap) {
+    public void end(String gameId, Map<String, Player> playersMap) {
         // Update scores and send feedback
-        updateRoundScoresAndSendFeedback(playersMap.values());
+        updateRoundScoresAndSendFeedback(gameId, playersMap.values());
     }
 
     public static List<Round> extractRoundsFromCSV(MultipartFile file,
@@ -74,7 +74,7 @@ public class Round {
         }
     }
 
-    private void updateRoundScoresAndSendFeedback(Collection<Player> playerList){
+    private void updateRoundScoresAndSendFeedback(String gameId, Collection<Player> playerList){
         FeedbackDTO feedbackDTO = new FeedbackDTO(
                 question.getCorrectAnswer().getAnswerIndex(), null, question.getChoices());
 
@@ -87,7 +87,7 @@ public class Round {
             }
             Answer playerAnswer = question.getPlayerAnswer(player.getId());
             feedbackDTO.playerAnswerIndex = (playerAnswer != null) ? playerAnswer.getAnswerIndex() : null;
-            wsBroadcastingService.sendFeedback(player.getId(), feedbackDTO);
+            wsBroadcastingService.sendFeedback(gameId, player.getId(), feedbackDTO);
         }
     }
 

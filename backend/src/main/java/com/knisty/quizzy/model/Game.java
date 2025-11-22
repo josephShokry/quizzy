@@ -92,9 +92,9 @@ public class Game {
             currentRoundNumber++;
             wsBroadcastingService.sendGameState(this);
             Round round = gameRoundIterator.next();
-            round.start();
+            round.start(id);
             Thread.sleep(round.getTimeLimit() * 1000L);
-            round.end(players);
+            round.end(id, players);
             Thread.sleep(5000L);
         }
         sortAndBroadcastLeaderboard();
@@ -107,6 +107,6 @@ public class Game {
                 .toList();
 
         // Broadcast leaderboard
-        wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
+        wsBroadcastingService.broadcastLeaderboard(id, sortedPlayers);
     }
 }

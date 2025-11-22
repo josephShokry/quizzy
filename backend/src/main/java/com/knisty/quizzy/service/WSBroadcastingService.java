@@ -14,25 +14,25 @@ import java.util.List;
 @AllArgsConstructor
 public class WSBroadcastingService {
     private final SimpMessagingTemplate template;
-    private static String FEEDBACK_WS_PATH = "/feedback";
-    private static String LEADERBOARD_WS_PATH = "/topic/leaderboard";
-    private static String ROUNDS_WS_PATH = "/topic/questions";
+    private static String FEEDBACK_WS_PATH = "/game/%s/feedback";
+    private static String LEADERBOARD_WS_PATH = "/topic/game/%s/leaderboard";
+    private static String ROUNDS_WS_PATH = "/topic/game/%s/questions";
     private static String GAME_STATE_WS_PATH = "/admin/game/%s/state";
 
-    public void sendFeedback(String playerId, FeedbackDTO feedbackDTO){
-        sendToPlayer(playerId, FEEDBACK_WS_PATH, feedbackDTO);
+    public void sendFeedback(String gameId, String playerId, FeedbackDTO feedbackDTO){
+        sendToPlayer(playerId, String.format(FEEDBACK_WS_PATH, gameId), feedbackDTO);
     }
 
-    public void broadcastLeaderboard(List<Player> sortedPlayers){
-        broadcastObject(LEADERBOARD_WS_PATH, sortedPlayers);
+    public void broadcastLeaderboard(String gameId, List<Player> sortedPlayers){
+        broadcastObject(String.format(LEADERBOARD_WS_PATH, gameId), sortedPlayers);
     }
 
     public void sendGameState(Game game){
         broadcastObject(String.format(GAME_STATE_WS_PATH, game.getId()), game.getGameState());
     }
 
-    public void broadcastRound(Round currentRound){
-        broadcastObject(ROUNDS_WS_PATH, currentRound);
+    public void broadcastRound(String gameId, Round currentRound){
+        broadcastObject(String.format(ROUNDS_WS_PATH, gameId), currentRound);
     }
 
     private void broadcastObject(String topic, Object object) {

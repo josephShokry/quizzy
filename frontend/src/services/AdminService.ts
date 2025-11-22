@@ -58,10 +58,10 @@ export function createNewGameHttpRequest() {
 
 export function closeGameHttpRequest() {
   const gameId = getGameIdFromLocalStorage();
+  localStorage.removeItem('gameId');
   return sendPostRequestWithEmptyBody(`/api/admin/game/${gameId}/close-room`)
     .then(data => {
       console.log("Closed game successfully:", data);
-      localStorage.removeItem('gameId');
       return data;
     })
     .catch(error => {
