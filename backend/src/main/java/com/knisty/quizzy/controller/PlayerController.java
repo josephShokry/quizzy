@@ -4,6 +4,7 @@ import com.knisty.quizzy.model.DTO.AnswerDTO;
 import com.knisty.quizzy.model.DTO.PlayerDTO;
 import com.knisty.quizzy.model.Game;
 import com.knisty.quizzy.model.Player;
+import com.knisty.quizzy.service.GameManager;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 @RequestMapping("api/player")
 public class PlayerController {
-    private final Game game;
+    private final Game game = new Game("dummy", null); //TODO: need to change this latter to game manager
 
     @PostMapping("/register")
     public ResponseEntity<String> addPlayer(@RequestBody PlayerDTO playerDTO){

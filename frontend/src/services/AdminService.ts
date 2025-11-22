@@ -1,45 +1,71 @@
+import { getGameIdFromLocalStorage, setGameIdToLocalStorage } from "./LocalStorageService";
 import { sendGetRequest, sendPostRequestWithEmptyBody } from "./RestCommunication";
 
-export function sendStartGameHttpRequest() {
-  sendPostRequestWithEmptyBody('/api/admin/start-game').then(data => {
-    console.log('Game started successfully:', data);
-  }).catch(error => {
-    console.error('Error starting game:', error);
-  });
-} 
-
-export function sendPauseGameHttpRequest() {
-  sendPostRequestWithEmptyBody('/api/admin/pause-game').then(data => {
-    console.log('Game paused successfully:', data);
-  }).catch(error => {
-    console.error('Error pausing game:', error);
-  });
-} 
-
-export function sendResumeGameHttpRequest() {
-  sendPostRequestWithEmptyBody('/api/admin/resume-game').then(data => {
-    console.log('Game resumed successfully:', data);
-  }).catch(error => {
-    console.error('Error resuming game:', error);
-  });
-} 
-
-export function sendEndGameHttpRequest() {
-  sendPostRequestWithEmptyBody('/api/admin/end-game').then(data => {
-    console.log('Game ended successfully:', data);
-  }).catch(error => {
-    console.error('Error ending game:', error);
-  });
-}
-
-export function getGameStatusHttpRequest() {
-  return sendGetRequest('/api/admin/game-status')
+function callGameAction(action: string) {
+  const gameId = getGameIdFromLocalStorage();
+  return sendPostRequestWithEmptyBody(`/api/admin/game/${gameId}/${action}`)
     .then(data => {
-      console.log('Fetched game status successfully:', data);
+      console.log(`Game ${action.replace('-', ' ')} successfully:`, data);
       return data;
     })
     .catch(error => {
-      console.error('Error fetching game status:', error);
+      console.error(`Error ${action.replace('-', ' ')}:`, error);
+      throw error;
+    });
+}
+
+export function sendStartGameHttpRequest() {
+  return callGameAction("start");
+}
+
+export function sendPauseGameHttpRequest() {
+  return callGameAction("pause");
+}
+
+export function sendResumeGameHttpRequest() {
+  return callGameAction("resume");
+}
+
+export function sendEndGameHttpRequest() {
+  return callGameAction("end");
+}
+
+export function getGameStatusHttpRequest() {
+  const gameId = getGameIdFromLocalStorage();
+  return sendGetRequest(`/api/admin/game/${gameId}/status`)
+    .then(data => {
+      console.log("Fetched game status successfully:", data);
+      return data;
+    })
+    .catch(error => {
+      console.error("Error fetching game status:", error);
+      throw error;
+    });
+}
+
+export function createNewGameHttpRequest() {
+  return sendPostRequestWithEmptyBody(`/api/admin/game`)
+    .then(data => {
+      console.log("Created new game successfully:", data);
+      setGameIdToLocalStorage(data);
+      return data;
+    })
+    .catch(error => {
+      console.error("Error creating new game:", error);
+      throw error;
+    });
+}
+
+export function closeGameHttpRequest() {
+  const gameId = getGameIdFromLocalStorage();
+  return sendPostRequestWithEmptyBody(`/api/admin/game/${gameId}/close-room`)
+    .then(data => {
+      console.log("Closed game successfully:", data);
+      localStorage.removeItem('gameId');
+      return data;
+    })
+    .catch(error => {
+      console.error("Error closing game:", error);
       throw error;
     });
 }

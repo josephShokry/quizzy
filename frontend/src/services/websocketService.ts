@@ -1,6 +1,6 @@
 import { Client, type StompSubscription } from '@stomp/stompjs';
-import { getPlayerId } from './RestCommunication';
 import type { Player } from '../models/player';
+import { getGameIdFromLocalStorage, getPlayerIdFromLocalStorage, setPlayerIdToLocalStorage } from './LocalStorageService';
 
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL
@@ -144,7 +144,7 @@ class WebSocketService {
   }
 
   private subscribeToGameState() {
-    const sub = this.client?.subscribe('/admin/game-state', (message) => {
+    const sub = this.client?.subscribe(`/admin/game/${getGameIdFromLocalStorage()}/state`, (message) => {
       try {
         const gameState = JSON.parse(message.body);
 
@@ -240,9 +240,9 @@ export const apiService = {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      const playerId = getPlayerId(); //await response.json();
+      const playerId = getPlayerIdFromLocalStorage(); //await response.json();
       console.log('🆔 Registered with ID:', playerId);
-      localStorage.setItem('playerId', playerId);
+      setPlayerIdToLocalStorage(playerId);
 
       // Update WebSocket service with player ID and reconnect
       wsService.reconnectWithUserId(playerId);
@@ -258,8 +258,8 @@ export const apiService = {
     try {
       const formData = new FormData();
       formData.append('file', file);
-
-      const response = await fetch(`http://${BASE_URL}/api/admin/upload-questions`, {
+      const gameId = localStorage.getItem('gameId');
+      const response = await fetch(`http://${BASE_URL}/api/admin/game/${gameId}/upload-questions`, {
         method: 'POST',
         body: formData,
       });

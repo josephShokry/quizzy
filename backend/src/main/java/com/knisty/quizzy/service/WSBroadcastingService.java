@@ -17,7 +17,7 @@ public class WSBroadcastingService {
     private static String FEEDBACK_WS_PATH = "/feedback";
     private static String LEADERBOARD_WS_PATH = "/topic/leaderboard";
     private static String ROUNDS_WS_PATH = "/topic/questions";
-    private static String GAME_STATE_WS_PATH = "/admin/game-state";
+    private static String GAME_STATE_WS_PATH = "/admin/game/%s/state";
 
     public void sendFeedback(String playerId, FeedbackDTO feedbackDTO){
         sendToPlayer(playerId, FEEDBACK_WS_PATH, feedbackDTO);
@@ -28,7 +28,7 @@ public class WSBroadcastingService {
     }
 
     public void sendGameState(Game game){
-        broadcastObject(GAME_STATE_WS_PATH, game.getGameState());
+        broadcastObject(String.format(GAME_STATE_WS_PATH, game.getId()), game.getGameState());
     }
 
     public void broadcastRound(Round currentRound){

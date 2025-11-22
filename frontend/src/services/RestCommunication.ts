@@ -1,5 +1,3 @@
-import { v4 as uuidv4 } from 'uuid';
-
 const API_BASE = `http://${import.meta.env.VITE_BACKEND_URL}`;
 
 export function sendGetRequest(url: string) {
@@ -28,14 +26,4 @@ export function sendPostRequest(url: string, body: any) {
 
 export function sendPostRequestWithEmptyBody(url: string) {
   return sendPostRequest(url, null);
-}
-
-export function getPlayerId(): string {
-  const key = "playerId";
-  let id = localStorage.getItem(key);
-  if (!id) {
-    id = uuidv4();
-    localStorage.setItem(key, id);
-  }
-  return id;
 }

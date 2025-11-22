@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { apiService } from "../services/websocketService";
 import type { Player } from "../models/player";
-import { getPlayerId } from "../services/RestCommunication";
+import { getPlayerIdFromLocalStorage } from "../services/LocalStorageService";
 
 interface PlayerInfoProps {
   onPlayerInfoSubmit: (player: Player) => void;
@@ -16,7 +16,7 @@ const AVATARS = [
 
 function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [player, setPlayer] = useState<Player>({id: getPlayerId(), name: '', score: 0, avatar: AVATARS[0]});
+  const [player, setPlayer] = useState<Player>({id: getPlayerIdFromLocalStorage(), name: '', score: 0, avatar: AVATARS[0]});
 
   const handleSubmit = async () => {
     if (!player.name.trim() || !player.avatar) return;

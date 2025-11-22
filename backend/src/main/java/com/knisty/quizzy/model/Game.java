@@ -4,7 +4,6 @@ import com.knisty.quizzy.model.DTO.GameStateDTO;
 import com.knisty.quizzy.model.enums.GameStatus;
 import com.knisty.quizzy.service.WSBroadcastingService;
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -13,8 +12,8 @@ import java.time.Instant;
 import java.util.*;
 
 @Getter
-@Component
 public class Game {
+    private final String id;
     private GameStatus gameStatus;
     private final WSBroadcastingService wsBroadcastingService;
     private final Map<String, Player> players;
@@ -22,7 +21,8 @@ public class Game {
     private Iterator<Round> gameRoundIterator;
     private int currentRoundNumber = 0;
 
-    public Game(WSBroadcastingService WSBroadcastingService) {
+    public Game(String id, WSBroadcastingService WSBroadcastingService) {
+        this.id = id;
         this.wsBroadcastingService = WSBroadcastingService;
         players = new HashMap<>();
         gameRounds = new ArrayList<>();
