@@ -14,18 +14,24 @@ import java.util.*;
 @Getter
 public class Game {
     private GameStatus gameStatus;
+    private final WSRoomService wsRoomService;
+    private final Map<String, Player> players;
     private final List<Round> gameRounds;
     private Iterator<Round> gameRoundIterator;
     private int currentRoundNumber = 0;
-    private final WSRoomService wsRoomService;
-    private final Map<String, Player> players;
 
     public Game(WSRoomService wsRoomService) {
+        this.wsRoomService = wsRoomService;
+        players = new HashMap<>();
         gameRounds = new ArrayList<>();
         gameStatus = GameStatus.NOT_STARTED;
         gameRoundIterator = null;
-        this.wsRoomService = wsRoomService;
-        players = new HashMap<>();
+    }
+
+    public String addPlayer(Player player){
+        players.putIfAbsent(player.getId(), player);
+        wsRoomService.sendGameState(this);
+        return player.getId();
     }
 
     public int addRounds(MultipartFile file) throws IOException {
@@ -69,12 +75,6 @@ public class Game {
                 .currentRoundNumber(currentRoundNumber)
                 .numberOfPlayers(players.size())
                 .build();
-    }
-
-    public String addPlayer(Player player){
-        players.putIfAbsent(player.getId(), player);
-        wsRoomService.sendGameState(this);
-        return player.getId();
     }
 
     private Round getCurrentRound(){

@@ -9,7 +9,7 @@ function PlayerPage() {
   const [player, setPlayer] = useState<Player>();
   const { sendAnswer } = useWebSocket();
 
-  const handlePlayerInfoSubmit = (playerInfo: Player, roomId: string) => {
+  const handlePlayerInfoSubmit = (roomId: string, playerInfo: Player) => {
     setPlayer(playerInfo);
     setRoomIdToLocalStorage(roomId);
   }

@@ -30,7 +30,7 @@ export function sendDeleteRequestWithEmptyBody(url: string) {
   return fetch(`${url}`, {
     method: 'DELETE'
   }).then(response => {
-    if (!response.ok) {
+    if (!(response.status === 204)) {
       throw new Error(`Failed to delete at ${url}`);
     }
     return response.json();

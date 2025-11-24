@@ -19,7 +19,7 @@ public class PlayerController {
     private final RoomManager roomManager;
 
     @PostMapping("/room/{roomId}/register")
-    public ResponseEntity<String> addPlayer(@PathVariable String roomId, @RequestBody PlayerDTO playerDTO){
+    public ResponseEntity<String> register(@PathVariable String roomId, @RequestBody PlayerDTO playerDTO){
         Player player = new Player(playerDTO.id, playerDTO.name, playerDTO.avatar);
         Room room = roomManager.getRoom(roomId);
         room.addPlayer(player);
@@ -28,7 +28,7 @@ public class PlayerController {
 
     @MessageMapping("room/{roomId}/answer")  // client sends to /app/{roomId}/answer
     public void answer(@DestinationVariable String roomId, AnswerDTO answerDTO){
-        Game game = roomManager.getRoom(roomId).getGame();
+        Game game = roomManager.getGame(roomId);
         game.addPlayerAnswer(answerDTO.playerId, answerDTO.answerIndex);
     }
 }

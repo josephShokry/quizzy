@@ -11,14 +11,14 @@ import org.springframework.web.bind.annotation.*;
 public class RoomController {
     private final RoomManager roomManager;
 
-    @PostMapping("/")
+    @PostMapping("")
     public ResponseEntity<String> createRoom(){
         return ResponseEntity.ok(roomManager.createRoom());
     }
 
     @DeleteMapping("/{id}/close")
-    public ResponseEntity<Boolean> closeRoom(@PathVariable String id) {
+    public ResponseEntity<Void> closeRoom(@PathVariable String id) {
         roomManager.closeRoom(id);
-        return ResponseEntity.ok(true);
+        return ResponseEntity.noContent().build();
     }
 }

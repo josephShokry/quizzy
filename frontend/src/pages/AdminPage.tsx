@@ -3,11 +3,10 @@ import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatePanel';
 import { useLeaderboard } from '../hooks/useLeaderboard';
-import { useWebSocket } from '../hooks/useWebSocket';
 import { useGameState } from '../hooks/useGameState';
 import Leaderboard from '../components/Leaderboard';
 import { useNavigate } from 'react-router-dom';
-import { apiService } from '../services/websocketService';
+import { apiService, wsService } from '../services/websocketService';
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
@@ -18,7 +17,6 @@ function AdminPage() {
   const [isClosingRoom, setIsClosingRoom] = useState(false);
   const leaderboard = useLeaderboard();
   const state = useGameState();
-  const { } = useWebSocket();
   const navigator = useNavigate();
 
   useEffect(() => {
@@ -29,6 +27,12 @@ function AdminPage() {
       }).catch(error => {
         console.error('Error fetching initial game status:', error);
       });
+
+      // connect websocket only after roomId is present in localStorage/state
+      wsService.connect();
+    } else {
+      // ensure websocket is not connected if there's no room
+      wsService.disconnect();
     }
   }, [roomId]);
 
@@ -39,6 +43,9 @@ function AdminPage() {
       console.log(newRoomId)
       setRoomId(newRoomId);
       console.log('Room created with ID:', newRoomId);
+
+      // connect websocket now that a room exists
+      wsService.connect();
     } catch (error) {
       console.error('Error creating room:', error);
       alert('Failed to create room. Please try again.');
@@ -54,16 +61,19 @@ function AdminPage() {
     
     setIsClosingRoom(true);
     try {
+      apiService.sendEndGameHttpRequest();
       apiService.closeGameHttpRequest();
     } catch (error) {
       console.error('Error closing room:', error);
       alert('Failed to close room. Please try again.');
     } finally {
       setIsClosingRoom(false);
+      // disconnect websocket when closing room
+      wsService.disconnect();
       navigator(0);
     }
   };
-
+  
   const handleStartGame = () => {
     setGameStatus('RUNNING');
     console.log('Game started');

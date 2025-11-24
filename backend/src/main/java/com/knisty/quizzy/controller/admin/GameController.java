@@ -41,10 +41,10 @@ public class GameController {
 
     @PostMapping("/{roomId}/start")
     public ResponseEntity<Boolean> startGame(@PathVariable String roomId) {
-        Room room = roomManager.getRoom(roomId);
+        Game game = roomManager.getGame(roomId);
         new Thread(() -> {
             try {
-                room.startGame();
+                game.start();
             } catch (Exception e) {
                 e.printStackTrace();
             }

@@ -4,7 +4,7 @@ import type { Player } from "../models/player";
 import { getPlayerIdFromLocalStorage } from "../services/LocalStorageService";
 
 interface PlayerInfoProps {
-  onPlayerInfoSubmit: (player: Player, roomId: string) => void;
+  onPlayerInfoSubmit: (roomId: string, player: Player) => void;
 }
 
 // Avatar options - you can customize these with different emoji or use image URLs
@@ -25,7 +25,7 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
     setIsLoading(true);
     try {
       apiService.registerPlayer(roomId, player);
-      onPlayerInfoSubmit(player, roomId);
+      onPlayerInfoSubmit(roomId, player);
     } catch (error) {
       console.error('Registration error:', error);
       alert('Failed to register. Please try again.');

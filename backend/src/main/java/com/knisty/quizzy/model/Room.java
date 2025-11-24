@@ -18,8 +18,4 @@ public class Room {
     public String addPlayer(Player player){
         return game.addPlayer(player);
     }
-
-    public void startGame() throws InterruptedException {
-        game.start();
-    }
 }
