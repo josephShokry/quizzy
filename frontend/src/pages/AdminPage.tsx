@@ -2,70 +2,154 @@ import { useEffect, useState } from 'react';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatePanel';
-import { getGameStatusHttpRequest, sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
 import { useLeaderboard } from '../hooks/useLeaderboard';
-import { useWebSocket } from '../hooks/useWebSocket';
 import { useGameState } from '../hooks/useGameState';
 import Leaderboard from '../components/Leaderboard';
+import { useNavigate } from 'react-router-dom';
+import { apiService, wsService } from '../services/websocketService';
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
 function AdminPage() {
   const [gameStatus, setGameStatus] = useState<GameStatus>('NOT_STARTED');
+  const [roomId, setRoomId] = useState<string | null>(localStorage.getItem('roomId'));
+  const [isCreatingRoom, setIsCreatingRoom] = useState(false);
+  const [isClosingRoom, setIsClosingRoom] = useState(false);
   const leaderboard = useLeaderboard();
   const state = useGameState();
-  const { } = useWebSocket();
+  const navigator = useNavigate();
 
   useEffect(() => {
-    getGameStatusHttpRequest().then(data => {
-      setGameStatus(data);
-      console.log(data);
-    }).catch(error => {
-      console.error('Error fetching initial game status:', error);
-    });
-  }, []);
+    if (roomId) {
+      apiService.getGameStatusHttpRequest().then(data => {
+        setGameStatus(data);
+        console.log(data);
+      }).catch(error => {
+        console.error('Error fetching initial game status:', error);
+      });
 
+      // connect websocket only after roomId is present in localStorage/state
+      wsService.connect();
+    } else {
+      // ensure websocket is not connected if there's no room
+      wsService.disconnect();
+    }
+  }, [roomId]);
+
+  const handleCreateRoom = async () => {
+    setIsCreatingRoom(true);
+    try {
+      const newRoomId = await apiService.createNewGameHttpRequest();
+      console.log(newRoomId)
+      setRoomId(newRoomId);
+      console.log('Room created with ID:', newRoomId);
+
+      // connect websocket now that a room exists
+      wsService.connect();
+    } catch (error) {
+      console.error('Error creating room:', error);
+      alert('Failed to create room. Please try again.');
+    } finally {
+      setIsCreatingRoom(false);
+    }
+  };
+
+  const handleCloseRoom = async () => {
+    if (!confirm('Are you sure you want to close this room? This action cannot be undone.')) {
+      return;
+    }
+    
+    setIsClosingRoom(true);
+    try {
+      apiService.sendEndGameHttpRequest();
+      apiService.closeGameHttpRequest();
+    } catch (error) {
+      console.error('Error closing room:', error);
+      alert('Failed to close room. Please try again.');
+    } finally {
+      setIsClosingRoom(false);
+      // disconnect websocket when closing room
+      wsService.disconnect();
+      navigator(0);
+    }
+  };
+  
   const handleStartGame = () => {
     setGameStatus('RUNNING');
     console.log('Game started');
-    sendStartGameHttpRequest();
+    apiService.sendStartGameHttpRequest();
   };
 
   const handlePauseGame = () => {
     setGameStatus('STOPPED');
     console.log('Game paused');
-    sendPauseGameHttpRequest();
+    apiService.sendPauseGameHttpRequest();
   };
 
   const handleResumeGame = () => {
     setGameStatus('RUNNING');
     console.log('Game resumed');
-    sendResumeGameHttpRequest();
+    apiService.sendResumeGameHttpRequest();
   };
 
   const handleEndGame = () => {
     setGameStatus('ENDED');
     console.log('Game ended');
-    sendEndGameHttpRequest();
+    apiService.sendEndGameHttpRequest();
   };
 
   const handleCSVUpload = async (file: File) => {
-    console.log('Uploading CSV:', file.name);
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await fetch(`http://${import.meta.env.VITE_BACKEND_URL}/api/admin/upload-questions`, {
-      method: 'POST',
-      body: formData
-    });
-    const data = await response.json();
+    const data = await apiService.uploadCSV(file);
     console.log('Upload response:', data);
   };
 
+  // Show create room view if no game ID exists
+  if (!roomId) {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-6">
+        <div className="bg-white rounded-3xl shadow-2xl p-12 max-w-md w-full text-center">
+          <div className="text-7xl mb-6">🎮</div>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">Create a Room</h1>
+          <p className="text-gray-600 mb-8">Start a new quiz game session</p>
+          <button
+            onClick={handleCreateRoom}
+            disabled={isCreatingRoom}
+            className="w-full bg-linear-to-r from-purple-600 to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isCreatingRoom ? (
+              <span className="flex items-center justify-center gap-2">
+                <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                  <circle 
+                    className="opacity-25" 
+                    cx="12" 
+                    cy="12" 
+                    r="10" 
+                    stroke="currentColor" 
+                    strokeWidth="4"
+                    fill="none"
+                  />
+                  <path 
+                    className="opacity-75" 
+                    fill="currentColor" 
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
+                </svg>
+                Creating Room...
+              </span>
+            ) : (
+              'Create Room'
+            )}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 p-6">
+    <div className="min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 p-4 md:p-6">
       {/* Header */}
       <div className="mb-6">
-        <div className="flex items-center justify-between bg-white rounded-2xl shadow-lg p-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between bg-white rounded-2xl shadow-lg p-4 md:p-6 gap-4">
           <div className="flex items-center gap-4">
             <div className="bg-linear-to-br from-purple-500 to-blue-500 rounded-xl p-3">
               <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -73,13 +157,50 @@ function AdminPage() {
               </svg>
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">Admin Dashboard</h1>
-              <p className="text-gray-600">Quiz Game Control Center</p>
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-800">Admin Dashboard</h1>
+              <p className="text-sm md:text-base text-gray-600">Quiz Game Control Center</p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-600">Last updated</p>
-            <p className="text-lg font-semibold text-gray-800">{new Date().toLocaleTimeString()}</p>
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-3 md:gap-4 w-full md:w-auto">
+            <div className="bg-linear-to-r from-purple-100 to-blue-100 rounded-xl px-4 py-2 w-full md:w-auto">
+              <p className="text-xs text-gray-600">Room ID</p>
+              <p className="text-sm md:text-base font-bold text-gray-800 font-mono">{roomId}</p>
+            </div>
+            <button
+              onClick={handleCloseRoom}
+              disabled={isClosingRoom}
+              className="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              title="Close Room"
+            >
+              {isClosingRoom ? (
+                <>
+                  <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                    <circle 
+                      className="opacity-25" 
+                      cx="12" 
+                      cy="12" 
+                      r="10" 
+                      stroke="currentColor" 
+                      strokeWidth="4"
+                      fill="none"
+                    />
+                    <path 
+                      className="opacity-75" 
+                      fill="currentColor" 
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    />
+                  </svg>
+                  <span className="hidden md:inline">Closing...</span>
+                </>
+              ) : (
+                <>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                  <span className="hidden md:inline">Close Room</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
@@ -90,14 +211,14 @@ function AdminPage() {
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Leaderboard */}
-        <div className="col-span-1 bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 rounded-2xl shadow-lg p-6">
+        <div className="lg:col-span-1 bg-linear-to-br from-purple-600 via-blue-600 to-indigo-700 rounded-2xl shadow-lg p-6">
           <Leaderboard leaderboard={leaderboard || []} showPodium={false}/>
         </div>
 
         {/* Right Column - Controls & Upload */}
-        <div className="col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6">
           <GameControls
             status={gameStatus}
             onStart={handleStartGame}

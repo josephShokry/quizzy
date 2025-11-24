@@ -5,8 +5,8 @@ import { useFeedback } from "../hooks/useFeedback";
 import { useQuestion } from "../hooks/useQuestion";
 import { useEffect, useState } from "react";
 import { useLeaderboard } from "../hooks/useLeaderboard";
-import { getPlayerId } from "../services/RestCommunication";
 import Leaderboard from "./Leaderboard";
+import { getPlayerIdFromLocalStorage } from "../services/LocalStorageService";
 
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING_ROUND' | 'WAITING_ROUND_END' | 'SHOWING_FEEDBACK' | 'SHOWING_LEADERBOARD' | 'ENDED';
@@ -88,7 +88,7 @@ function GameLobby({sendAnswer} : GameLobbyProps) {
         return (
           <Leaderboard
             leaderboard={leaderboard || []}
-            currentPlayerId={getPlayerId()}
+            currentPlayerId={getPlayerIdFromLocalStorage()}
           />
         );
 
