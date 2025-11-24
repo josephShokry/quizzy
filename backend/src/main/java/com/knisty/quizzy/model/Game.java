@@ -2,7 +2,7 @@ package com.knisty.quizzy.model;
 
 import com.knisty.quizzy.model.DTO.GameStateDTO;
 import com.knisty.quizzy.model.enums.GameStatus;
-import com.knisty.quizzy.service.WSBroadcastingService;
+import com.knisty.quizzy.service.WSRoomService;
 import lombok.Getter;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -13,33 +13,25 @@ import java.util.*;
 
 @Getter
 public class Game {
-    private final String id;
     private GameStatus gameStatus;
-    private final WSBroadcastingService wsBroadcastingService;
-    private final Map<String, Player> players;
     private final List<Round> gameRounds;
     private Iterator<Round> gameRoundIterator;
     private int currentRoundNumber = 0;
+    private final WSRoomService wsRoomService;
+    private final Map<String, Player> players;
 
-    public Game(String id, WSBroadcastingService WSBroadcastingService) {
-        this.id = id;
-        this.wsBroadcastingService = WSBroadcastingService;
-        players = new HashMap<>();
+    public Game(WSRoomService wsRoomService) {
         gameRounds = new ArrayList<>();
         gameStatus = GameStatus.NOT_STARTED;
         gameRoundIterator = null;
-    }
-
-    public String addPlayer(Player player){
-        players.putIfAbsent(player.getId(), player);
-        wsBroadcastingService.sendGameState(this);
-        return player.getId();
+        this.wsRoomService = wsRoomService;
+        players = new HashMap<>();
     }
 
     public int addRounds(MultipartFile file) throws IOException {
-        List<Round> roundList = Round.extractRoundsFromCSV(file, wsBroadcastingService);
+        List<Round> roundList = Round.extractRoundsFromCSV(file, wsRoomService);
         gameRounds.addAll(roundList);
-        wsBroadcastingService.sendGameState(this);
+        wsRoomService.sendGameState(this);
         return roundList.size();
     }
 
@@ -79,6 +71,12 @@ public class Game {
                 .build();
     }
 
+    public String addPlayer(Player player){
+        players.putIfAbsent(player.getId(), player);
+        wsRoomService.sendGameState(this);
+        return player.getId();
+    }
+
     private Round getCurrentRound(){
         return gameRounds.get(currentRoundNumber - 1);
     }
@@ -90,11 +88,11 @@ public class Game {
                 break;
             }
             currentRoundNumber++;
-            wsBroadcastingService.sendGameState(this);
+            wsRoomService.sendGameState(this);
             Round round = gameRoundIterator.next();
-            round.start(id);
+            round.start();
             Thread.sleep(round.getTimeLimit() * 1000L);
-            round.end(id, players);
+            round.end(players);
             Thread.sleep(5000L);
         }
         sortAndBroadcastLeaderboard();
@@ -107,6 +105,6 @@ public class Game {
                 .toList();
 
         // Broadcast leaderboard
-        wsBroadcastingService.broadcastLeaderboard(id, sortedPlayers);
+        wsRoomService.broadcastLeaderboard(sortedPlayers);
     }
 }

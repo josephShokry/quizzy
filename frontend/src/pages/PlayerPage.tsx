@@ -3,10 +3,7 @@ import type { Player } from '../models/player';
 import GameLobby from '../components/GameLobby';
 import PlayerInfo from '../components/PlayerInfo';
 import { useWebSocket } from '../hooks/useWebSocket';
-import { setGameIdToLocalStorage } from '../services/LocalStorageService';
-
-
-
+import { setRoomIdToLocalStorage } from '../services/LocalStorageService';
 
 function PlayerPage() {
   const [player, setPlayer] = useState<Player>();
@@ -14,7 +11,7 @@ function PlayerPage() {
 
   const handlePlayerInfoSubmit = (playerInfo: Player, roomId: string) => {
     setPlayer(playerInfo);
-    setGameIdToLocalStorage(roomId);
+    setRoomIdToLocalStorage(roomId);
   }
 
   return (

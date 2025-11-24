@@ -1,9 +1,9 @@
 import { Client, type StompSubscription } from '@stomp/stompjs';
 import type { Player } from '../models/player';
-import { getGameIdFromLocalStorage, getPlayerIdFromLocalStorage, setPlayerIdToLocalStorage } from './LocalStorageService';
+import { getRoomIdFromLocalStorage, getPlayerIdFromLocalStorage, setPlayerIdToLocalStorage, setRoomIdToLocalStorage } from './LocalStorageService';
+import { ADMIN_ENDPOINTS, ENDPOINTS } from './endpoints';
+import { sendDeleteRequestWithEmptyBody, sendGetRequest, sendPostRequestWithEmptyBody } from './RestCommunication';
 
-
-const BASE_URL = import.meta.env.VITE_BACKEND_URL
 
 type MessageCallback = (message: any) => void;
 
@@ -15,12 +15,11 @@ class WebSocketService {
 
   constructor() {
     this.client = new Client({
-      brokerURL: `ws://${BASE_URL}/ws/websocket`,
+      brokerURL: ENDPOINTS.WEBSOCKET,
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
     });
-
     this.setupCallbacks();
   }
 
@@ -39,7 +38,7 @@ class WebSocketService {
 
       // Subscribe to private feedback if player is registered
       if (this.playerId) {
-        this.subscribeToFeedback(getGameIdFromLocalStorage()!, this.playerId);
+        this.subscribeToFeedback(getRoomIdFromLocalStorage()!, this.playerId);
       }
     };
 
@@ -77,33 +76,30 @@ class WebSocketService {
 
   reconnectWithUserId(userId: string) {
     this.playerId = userId;
-    
     if (this.isConnected) {
-      console.log('🔄 Reconnecting with userId...');
       this.client?.deactivate();
-      
-      // Update broker URL with userId
       if (this.client) {
-        this.client.brokerURL = `ws://${BASE_URL}/ws/websocket?userId=${userId}`;
+        this.client.brokerURL = ENDPOINTS.WEBSOCKET_USER(userId);
       }
-      
-      setTimeout(() => {
-        this.connect();
-      }, 100);
+      setTimeout(() => { this.connect(); }, 100);
     }
   }
 
 
   private subscribeToQuestions() {
-    const sub = this.client?.subscribe(`/topic/game/${getGameIdFromLocalStorage()}/questions`, (message) => {
-      try {
-        const question = JSON.parse(message.body);
+    const sub = this.client?.subscribe(
+      ENDPOINTS.QUESTIONS_TOPIC(getRoomIdFromLocalStorage()!),
+      (message) => {
+        try {
+          const question = JSON.parse(message.body);
 
-        this.notifyListeners('question', question);
-      } catch (e) {
-        console.error('Failed to parse question:', e);
+          this.notifyListeners('question', question);
+          console.log('📥 New question received:', question);
+        } catch (e) {
+          console.error('Failed to parse question:', e);
+        }
       }
-    });
+    );
     
     if (sub) {
       this.subscriptions.set('questions', sub);
@@ -111,22 +107,25 @@ class WebSocketService {
   }
 
   private subscribeToLeaderboard() {
-    const sub = this.client?.subscribe(`/topic/game/${getGameIdFromLocalStorage()}/leaderboard`, (message) => {
-      try {
-        const leaderboard = JSON.parse(message.body);
-        this.notifyListeners('leaderboard', leaderboard);
-      } catch (e) {
-        console.error('Failed to parse leaderboard:', e);
+    const sub = this.client?.subscribe(
+      ENDPOINTS.LEADERBOARD_TOPIC(getRoomIdFromLocalStorage()!),
+      (message) => {
+        try {
+          const leaderboard = JSON.parse(message.body);
+          this.notifyListeners('leaderboard', leaderboard);
+        } catch (e) {
+          console.error('Failed to parse leaderboard:', e);
+        }
       }
-    });
+    );
     
     if (sub) {
       this.subscriptions.set('leaderboard', sub);
     }
   }
 
-  private subscribeToFeedback(gameId: string, userId: string) {
-    const subPath = `/user/${userId}/game/${gameId}/feedback`;
+  private subscribeToFeedback(roomId: string, userId: string) {
+    const subPath = ENDPOINTS.FEEDBACK_TOPIC(roomId, userId);
     console.log(`👂 Subscribing to private feedback channel: ${subPath}`);
 
     const sub = this.client?.subscribe(subPath, (message) => {
@@ -144,14 +143,17 @@ class WebSocketService {
   }
 
   private subscribeToGameState() {
-    const sub = this.client?.subscribe(`/admin/game/${getGameIdFromLocalStorage()}/state`, (message) => {
-      try {
-        const gameState = JSON.parse(message.body);
-        this.notifyListeners('game-state', gameState);
-      } catch (e) {
-        console.error('Failed to parse question:', e);
+    const sub = this.client?.subscribe(
+      ENDPOINTS.GAMESTATE_TOPIC(getRoomIdFromLocalStorage()!),
+      (message) => {
+        try {
+          const gameState = JSON.parse(message.body);
+          this.notifyListeners('game-state', gameState);
+        } catch (e) {
+          console.error('Failed to parse question:', e);
+        }
       }
-    });
+    );
     
     if (sub) {
       this.subscriptions.set('game-state', sub);
@@ -170,7 +172,7 @@ class WebSocketService {
     }
 
     this.client?.publish({
-      destination: `/app/${getGameIdFromLocalStorage()}/answer`,
+      destination: ENDPOINTS.ANSWER_DEST(getRoomIdFromLocalStorage()!),
       body: JSON.stringify(answer),
     });
 
@@ -229,11 +231,14 @@ export const wsService = new WebSocketService();
 export const apiService = {
   async registerPlayer(roomId: string, player: Player): Promise<string> {
     try {
-      const response = await fetch(`http://${BASE_URL}/api/player/${roomId}/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(player),
-      });
+      const response = await fetch(
+        ENDPOINTS.REGISTER_PLAYER(roomId),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(player),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -257,11 +262,14 @@ export const apiService = {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const gameId = localStorage.getItem('gameId');
-      const response = await fetch(`http://${BASE_URL}/api/admin/game/${gameId}/upload-questions`, {
-        method: 'POST',
-        body: formData,
-      });
+      const roomId = localStorage.getItem('roomId');
+      const response = await fetch(
+        ENDPOINTS.UPLOAD_CSV(roomId!),
+        {
+          method: 'POST',
+          body: formData,
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -275,4 +283,78 @@ export const apiService = {
       throw err;
     }
   },
+
+  async sendStartGameHttpRequest() {
+    return callGameAction("START");
+  },
+
+  async sendPauseGameHttpRequest() {
+    return callGameAction("PAUSE");
+  },
+
+  async sendResumeGameHttpRequest() {
+    return callGameAction("RESUME");
+  },
+
+  async sendEndGameHttpRequest() {
+    return callGameAction("END");
+  },
+
+  async getGameStatusHttpRequest() {
+    const roomId = getRoomIdFromLocalStorage();
+    return sendGetRequest(ADMIN_ENDPOINTS.STATUS(roomId!))
+      .then(data => {
+        console.log("Fetched game status successfully:", data);
+        return data;
+      })
+      .catch(error => {
+        console.error("Error fetching game status:", error);
+        throw error;
+      });
+  },
+
+  async createNewGameHttpRequest() {
+    return sendPostRequestWithEmptyBody(ADMIN_ENDPOINTS.CREATE)
+      .then(data => {
+        console.log("Created new game successfully:", data);
+        setRoomIdToLocalStorage(data);
+        return data;
+      })
+      .catch(error => {
+        console.error("Error creating new game:", error);
+        throw error;
+      });
+  },
+
+  async closeGameHttpRequest() {
+    const roomId = getRoomIdFromLocalStorage();
+    localStorage.removeItem('roomId');
+    return sendDeleteRequestWithEmptyBody(ADMIN_ENDPOINTS.CLOSE(roomId!))
+      .then(data => {
+        console.log("Closed game successfully:", data);
+        return data;
+      })
+      .catch(error => {
+        console.error("Error closing game:", error);
+        throw error;
+      });
+  }
 };
+
+type ParamEndpointKey = {
+  [K in keyof typeof ADMIN_ENDPOINTS]: typeof ADMIN_ENDPOINTS[K] extends (id: string) => string ? K : never
+}[keyof typeof ADMIN_ENDPOINTS];
+
+function callGameAction(action: ParamEndpointKey, roomId?: string) {
+  const id = roomId ?? getRoomIdFromLocalStorage();
+  const endpoint = (ADMIN_ENDPOINTS[action] as (id: string) => string)(id!);
+  return sendPostRequestWithEmptyBody(endpoint)
+    .then(data => {
+      console.log(`Game ${action.toLowerCase()} successfully:`, data);
+      return data;
+    })
+    .catch(error => {
+      console.error(`Error ${action.toLowerCase()}:`, error);
+      throw error;
+    });
+}

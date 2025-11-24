@@ -15,8 +15,8 @@ export function setPlayerIdToLocalStorage(id: string): void {
   localStorage.setItem(key, id);
 }
 
-export function getGameIdFromLocalStorage(): string | null {
-  const key = "gameId";
+export function getRoomIdFromLocalStorage(): string | null {
+  const key = "roomId";
   let id = localStorage.getItem(key);
 //   if(!id)
 //     throw new Error("Game ID not found in local storage");
@@ -24,7 +24,7 @@ export function getGameIdFromLocalStorage(): string | null {
   return id;
 }
 
-export function setGameIdToLocalStorage(id: string): void {
-  const key = "gameId";
+export function setRoomIdToLocalStorage(id: string): void {
+  const key = "roomId";
   localStorage.setItem(key, id);
 }

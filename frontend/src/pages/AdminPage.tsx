@@ -2,18 +2,18 @@ import { useEffect, useState } from 'react';
 import CSVUploader from '../components/CSVUploader';
 import GameControls from '../components/GameControls';
 import GameStatsPanel from '../components/GameStatePanel';
-import { closeGameHttpRequest, createNewGameHttpRequest, getGameStatusHttpRequest, sendEndGameHttpRequest, sendPauseGameHttpRequest, sendResumeGameHttpRequest, sendStartGameHttpRequest } from '../services/AdminService';
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { useGameState } from '../hooks/useGameState';
 import Leaderboard from '../components/Leaderboard';
 import { useNavigate } from 'react-router-dom';
+import { apiService } from '../services/websocketService';
 
 type GameStatus = 'NOT_STARTED' | 'RUNNING' | 'STOPPED' | 'ENDED'
 
 function AdminPage() {
   const [gameStatus, setGameStatus] = useState<GameStatus>('NOT_STARTED');
-  const [gameId, setGameId] = useState<string | null>(localStorage.getItem('gameId'));
+  const [roomId, setRoomId] = useState<string | null>(localStorage.getItem('roomId'));
   const [isCreatingRoom, setIsCreatingRoom] = useState(false);
   const [isClosingRoom, setIsClosingRoom] = useState(false);
   const leaderboard = useLeaderboard();
@@ -22,23 +22,23 @@ function AdminPage() {
   const navigator = useNavigate();
 
   useEffect(() => {
-    if (gameId) {
-      getGameStatusHttpRequest().then(data => {
+    if (roomId) {
+      apiService.getGameStatusHttpRequest().then(data => {
         setGameStatus(data);
         console.log(data);
       }).catch(error => {
         console.error('Error fetching initial game status:', error);
       });
     }
-  }, [gameId]);
+  }, [roomId]);
 
   const handleCreateRoom = async () => {
     setIsCreatingRoom(true);
     try {
-      const newGameId = await createNewGameHttpRequest();
-      console.log(newGameId)
-      setGameId(newGameId);
-      console.log('Room created with ID:', newGameId);
+      const newRoomId = await apiService.createNewGameHttpRequest();
+      console.log(newRoomId)
+      setRoomId(newRoomId);
+      console.log('Room created with ID:', newRoomId);
     } catch (error) {
       console.error('Error creating room:', error);
       alert('Failed to create room. Please try again.');
@@ -54,54 +54,47 @@ function AdminPage() {
     
     setIsClosingRoom(true);
     try {
-      closeGameHttpRequest();
-      navigator(0)
+      apiService.closeGameHttpRequest();
     } catch (error) {
       console.error('Error closing room:', error);
       alert('Failed to close room. Please try again.');
     } finally {
       setIsClosingRoom(false);
+      navigator(0);
     }
   };
 
   const handleStartGame = () => {
     setGameStatus('RUNNING');
     console.log('Game started');
-    sendStartGameHttpRequest();
+    apiService.sendStartGameHttpRequest();
   };
 
   const handlePauseGame = () => {
     setGameStatus('STOPPED');
     console.log('Game paused');
-    sendPauseGameHttpRequest();
+    apiService.sendPauseGameHttpRequest();
   };
 
   const handleResumeGame = () => {
     setGameStatus('RUNNING');
     console.log('Game resumed');
-    sendResumeGameHttpRequest();
+    apiService.sendResumeGameHttpRequest();
   };
 
   const handleEndGame = () => {
     setGameStatus('ENDED');
     console.log('Game ended');
-    sendEndGameHttpRequest();
+    apiService.sendEndGameHttpRequest();
   };
 
   const handleCSVUpload = async (file: File) => {
-    console.log('Uploading CSV:', file.name);
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await fetch(`http://${import.meta.env.VITE_BACKEND_URL}/api/admin/game/${gameId}/upload-questions`, {
-      method: 'POST',
-      body: formData
-    });
-    const data = await response.json();
+    const data = await apiService.uploadCSV(file);
     console.log('Upload response:', data);
   };
 
   // Show create room view if no game ID exists
-  if (!gameId) {
+  if (!roomId) {
     return (
       <div className="min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-6">
         <div className="bg-white rounded-3xl shadow-2xl p-12 max-w-md w-full text-center">
@@ -161,7 +154,7 @@ function AdminPage() {
           <div className="flex flex-col md:flex-row items-start md:items-center gap-3 md:gap-4 w-full md:w-auto">
             <div className="bg-linear-to-r from-purple-100 to-blue-100 rounded-xl px-4 py-2 w-full md:w-auto">
               <p className="text-xs text-gray-600">Room ID</p>
-              <p className="text-sm md:text-base font-bold text-gray-800 font-mono">{gameId}</p>
+              <p className="text-sm md:text-base font-bold text-gray-800 font-mono">{roomId}</p>
             </div>
             <button
               onClick={handleCloseRoom}

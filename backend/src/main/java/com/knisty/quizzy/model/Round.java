@@ -1,7 +1,8 @@
 package com.knisty.quizzy.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.knisty.quizzy.model.DTO.FeedbackDTO;
-import com.knisty.quizzy.service.WSBroadcastingService;
+import com.knisty.quizzy.service.WSRoomService;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,7 +11,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 @Builder
@@ -21,31 +25,33 @@ public class Round {
     private int timeLimit;
     private int correctValue;
     private int wrongValue;
-    private final WSBroadcastingService wsBroadcastingService;
 
-    public void start(String gameId) {
-        wsBroadcastingService.broadcastRound(gameId,this); //TODO: use object mapper or map struct to send a DTO instead of POJO
+    @JsonIgnore
+    private final WSRoomService wsRoomService;
+
+    public void start() {
+        wsRoomService.broadcastRound(this); //TODO: use object mapper or map struct to send a DTO instead of POJO
     }
 
-    public void end(String gameId, Map<String, Player> playersMap) {
+    public void end(Map<String, Player> playersMap) {
         // Update scores and send feedback
-        updateRoundScoresAndSendFeedback(gameId, playersMap.values());
+        updateRoundScoresAndSendFeedback(playersMap.values());
     }
 
     public static List<Round> extractRoundsFromCSV(MultipartFile file,
-                                                   WSBroadcastingService wsBroadcastingService) throws IOException {
+                                                   WSRoomService wsRoomService) throws IOException {
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
             return reader.lines()
                     .skip(1) // skip header
                     .map(line -> line.split(","))
                     .filter(fields -> fields.length >= 9)
-                    .map(fields -> recordToRound(fields, wsBroadcastingService))
+                    .map(fields -> recordToRound(fields, wsRoomService))
                     .toList();
         }
     }
 
-    private static Round recordToRound(String[] fields, WSBroadcastingService wsBroadcastingService) {
+    private static Round recordToRound(String[] fields, WSRoomService wsRoomService) {
         List<Choice> choices = Stream.of(fields[1], fields[2], fields[3], fields[4])
                 .map(Choice::new)
                 .toList();
@@ -62,7 +68,7 @@ public class Round {
                 .timeLimit(parseIntSafe(fields[6]))
                 .correctValue(parseIntSafe(fields[7]))
                 .wrongValue(parseIntSafe(fields[8]))
-                .wsBroadcastingService(wsBroadcastingService)
+                .wsRoomService(wsRoomService)
                 .build();
     }
 
@@ -74,7 +80,7 @@ public class Round {
         }
     }
 
-    private void updateRoundScoresAndSendFeedback(String gameId, Collection<Player> playerList){
+    private void updateRoundScoresAndSendFeedback(Collection<Player> playerList){
         FeedbackDTO feedbackDTO = new FeedbackDTO(
                 question.getCorrectAnswer().getAnswerIndex(), null, question.getChoices());
 
@@ -87,7 +93,7 @@ public class Round {
             }
             Answer playerAnswer = question.getPlayerAnswer(player.getId());
             feedbackDTO.playerAnswerIndex = (playerAnswer != null) ? playerAnswer.getAnswerIndex() : null;
-            wsBroadcastingService.sendFeedback(gameId, player.getId(), feedbackDTO);
+            wsRoomService.sendFeedback(player.getId(), feedbackDTO);
         }
     }
 

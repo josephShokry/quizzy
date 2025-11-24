@@ -1,7 +1,5 @@
-const API_BASE = `http://${import.meta.env.VITE_BACKEND_URL}`;
-
 export function sendGetRequest(url: string) {
-  return fetch(`${API_BASE}${url}`, { method: 'GET' }).then(response => {
+  return fetch(`${url}`, { method: 'GET' }).then(response => {
     if (!response.ok) {
       throw new Error(`Failed to get at ${url}`);
     }
@@ -10,7 +8,7 @@ export function sendGetRequest(url: string) {
 }
 
 export function sendPostRequest(url: string, body: any) {
-  return fetch(`${API_BASE}${url}`, {
+  return fetch(`${url}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -26,4 +24,15 @@ export function sendPostRequest(url: string, body: any) {
 
 export function sendPostRequestWithEmptyBody(url: string) {
   return sendPostRequest(url, null);
+}
+
+export function sendDeleteRequestWithEmptyBody(url: string) {
+  return fetch(`${url}`, {
+    method: 'DELETE'
+  }).then(response => {
+    if (!response.ok) {
+      throw new Error(`Failed to delete at ${url}`);
+    }
+    return response.json();
+  });
 }
