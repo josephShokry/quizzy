@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_BACKEND_URL
+const BASE_URL = `${window.location.hostname}:8080`
 const HTTP_BASE_URL = `http://${BASE_URL}`
 const WEBSOCKET_BASE_URL = `ws://${BASE_URL}`
 
