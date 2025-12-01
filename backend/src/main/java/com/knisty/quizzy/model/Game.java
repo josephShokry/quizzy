@@ -2,9 +2,8 @@ package com.knisty.quizzy.model;
 
 import com.knisty.quizzy.model.DTO.GameStateDTO;
 import com.knisty.quizzy.model.enums.GameStatus;
-import com.knisty.quizzy.service.WSBroadcastingService;
+import com.knisty.quizzy.service.WSRoomService;
 import lombok.Getter;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -13,17 +12,16 @@ import java.time.Instant;
 import java.util.*;
 
 @Getter
-@Component
 public class Game {
     private GameStatus gameStatus;
-    private final WSBroadcastingService wsBroadcastingService;
+    private final WSRoomService wsRoomService;
     private final Map<String, Player> players;
     private final List<Round> gameRounds;
     private Iterator<Round> gameRoundIterator;
     private int currentRoundNumber = 0;
 
-    public Game(WSBroadcastingService WSBroadcastingService) {
-        this.wsBroadcastingService = WSBroadcastingService;
+    public Game(WSRoomService wsRoomService) {
+        this.wsRoomService = wsRoomService;
         players = new HashMap<>();
         gameRounds = new ArrayList<>();
         gameStatus = GameStatus.NOT_STARTED;
@@ -32,14 +30,14 @@ public class Game {
 
     public String addPlayer(Player player){
         players.putIfAbsent(player.getId(), player);
-        wsBroadcastingService.sendGameState(this);
+        wsRoomService.sendGameState(this);
         return player.getId();
     }
 
     public int addRounds(MultipartFile file) throws IOException {
-        List<Round> roundList = Round.extractRoundsFromCSV(file, wsBroadcastingService);
+        List<Round> roundList = Round.extractRoundsFromCSV(file, wsRoomService);
         gameRounds.addAll(roundList);
-        wsBroadcastingService.sendGameState(this);
+        wsRoomService.sendGameState(this);
         return roundList.size();
     }
 
@@ -90,7 +88,7 @@ public class Game {
                 break;
             }
             currentRoundNumber++;
-            wsBroadcastingService.sendGameState(this);
+            wsRoomService.sendGameState(this);
             Round round = gameRoundIterator.next();
             round.start();
             Thread.sleep(round.getTimeLimit() * 1000L);
@@ -107,6 +105,6 @@ public class Game {
                 .toList();
 
         // Broadcast leaderboard
-        wsBroadcastingService.broadcastLeaderboard(sortedPlayers);
+        wsRoomService.broadcastLeaderboard(sortedPlayers);
     }
 }

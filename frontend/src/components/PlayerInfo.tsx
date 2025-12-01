@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { apiService } from "../services/websocketService";
 import type { Player } from "../models/player";
-import { getPlayerId } from "../services/RestCommunication";
+import { getPlayerIdFromLocalStorage } from "../services/LocalStorageService";
 
 interface PlayerInfoProps {
-  onPlayerInfoSubmit: (player: Player) => void;
+  onPlayerInfoSubmit: (roomId: string, player: Player) => void;
 }
 
 // Avatar options - you can customize these with different emoji or use image URLs
@@ -16,15 +16,16 @@ const AVATARS = [
 
 function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [player, setPlayer] = useState<Player>({id: getPlayerId(), name: '', score: 0, avatar: AVATARS[0]});
+  const [roomId, setRoomId] = useState("");
+  const [player, setPlayer] = useState<Player>({id: getPlayerIdFromLocalStorage(), name: '', score: 0, avatar: AVATARS[0]});
 
   const handleSubmit = async () => {
-    if (!player.name.trim() || !player.avatar) return;
+    if (!player.name.trim() || !player.avatar || roomId.length !== 4) return;
     
     setIsLoading(true);
     try {
-      apiService.registerPlayer(player);
-      onPlayerInfoSubmit(player);
+      apiService.registerPlayer(roomId, player);
+      onPlayerInfoSubmit(roomId, player);
     } catch (error) {
       console.error('Registration error:', error);
       alert('Failed to register. Please try again.');
@@ -34,7 +35,7 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && player.name.trim() && !isLoading) {
+    if (e.key === 'Enter' && player.name.trim() && roomId.length === 4 && !isLoading) {
       handleSubmit();
     }
   };
@@ -49,11 +50,69 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
               <div className="text-4xl">{player.avatar}</div>
             </div>
             <h1 className="text-3xl font-bold text-gray-800 mb-2">Welcome!</h1>
-            <p className="text-gray-600">Choose your avatar and enter your name</p>
+            <p className="text-gray-600">Enter room details to join</p>
           </div>
 
           {/* Input Section */}
-          <div className="space-y-2">
+          <div className="space-y-4">
+            {/* Room ID Input */}
+            <div>
+              <label 
+                htmlFor="roomId" 
+                className="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Room Code
+              </label>
+              <input
+                id="roomId"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="1234"
+                value={roomId}
+                onChange={(e) => {
+                  const value = e.target.value.replace(/\D/g, '');
+                  setRoomId(value);
+                }}
+                onKeyPress={handleKeyPress}
+                disabled={isLoading}
+                className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 focus:border-purple-500 focus:outline-none text-2xl font-bold text-center tracking-widest transition-colors disabled:bg-gray-100 disabled:cursor-not-allowed"
+                maxLength={4}
+                autoFocus
+              />
+              {roomId && roomId.length < 4 && (
+                <p className="mt-2 text-sm text-gray-500 text-center">
+                  {roomId.length}/4 digits
+                </p>
+              )}
+            </div>
+            
+            {/* Name Input */}
+            <div>
+              <label 
+                htmlFor="playerName" 
+                className="block text-sm font-semibold text-gray-700 mb-2"
+              >
+                Player Name
+              </label>
+              <input
+                id="playerName"
+                type="text"
+                placeholder="Enter your name"
+                value={player.name}
+                onChange={(e) => setPlayer(prev => ({...prev, name: e.target.value}))}
+                onKeyPress={handleKeyPress}
+                disabled={isLoading}
+                className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:outline-none text-lg transition-colors disabled:bg-gray-100 disabled:cursor-not-allowed"
+                maxLength={20}
+              />
+              {player.name.trim() && (
+                <p className="mt-2 text-sm text-gray-500">
+                  {player.name.length}/20 characters
+                </p>
+              )}
+            </div>
+            
             {/* Avatar Selection */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-3">
@@ -82,36 +141,9 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
               </div>
             </div>
 
-            {/* Name Input */}
-            <div>
-              <label 
-                htmlFor="playerName" 
-                className="block text-sm font-semibold text-gray-700 mb-2"
-              >
-                Player Name
-              </label>
-              <input
-                id="playerName"
-                type="text"
-                placeholder="Enter your name"
-                value={player.name}
-                onChange={(e) => setPlayer(prev => ({...prev, name: e.target.value}))}
-                onKeyPress={handleKeyPress}
-                disabled={isLoading}
-                className="w-full px-4 py-4 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:outline-none text-lg transition-colors disabled:bg-gray-100 disabled:cursor-not-allowed"
-                maxLength={20}
-                autoFocus
-              />
-              {player.name.trim() && (
-                <p className="mt-2 text-sm text-gray-500">
-                  {player.name.length}/20 characters
-                </p>
-              )}
-            </div>
-
             <button
               onClick={handleSubmit}
-              disabled={!player.name.trim() || isLoading}
+              disabled={!player.name.trim() || roomId.length !== 4 || isLoading}
               className="w-full bg-linear-to-r from-purple-600 to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
             >
               {isLoading ? (
@@ -135,7 +167,7 @@ function PlayerInfo({ onPlayerInfoSubmit }: PlayerInfoProps) {
                   Joining...
                 </span>
               ) : (
-                'Start Playing'
+                'Join Room'
               )}
             </button>
           </div>

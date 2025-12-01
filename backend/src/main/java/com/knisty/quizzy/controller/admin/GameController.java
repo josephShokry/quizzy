@@ -1,7 +1,9 @@
-package com.knisty.quizzy.controller;
+package com.knisty.quizzy.controller.admin;
 
 import com.knisty.quizzy.model.Game;
+import com.knisty.quizzy.model.Room;
 import com.knisty.quizzy.model.enums.GameStatus;
+import com.knisty.quizzy.service.RoomManager;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,13 +14,16 @@ import java.io.IOException;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("api/admin")
+@RequestMapping("api/admin/game")
 public class GameController {
-    private final Game game;
+    private final RoomManager roomManager;
 
-    @PostMapping("/upload-questions")
-    public ResponseEntity<Integer> uploadCSV(@RequestParam("file") MultipartFile file){
+    @PostMapping("/{roomId}/upload-questions")
+    public ResponseEntity<Integer> uploadCSV(@PathVariable String roomId,
+                                             @RequestParam("file") MultipartFile file){
+
         try {
+            Game game = roomManager.getGame(roomId);
             int addedRoundsNumber = game.addRounds(file);
             return ResponseEntity.ok(addedRoundsNumber);
         } catch (FileNotFoundException e) {
@@ -28,13 +33,15 @@ public class GameController {
         }
     }
 
-    @GetMapping("/game-status")
-    public ResponseEntity<GameStatus> gameStatus(){
+    @GetMapping("/{roomId}/status")
+    public ResponseEntity<GameStatus> gameStatus(@PathVariable String roomId){
+        Game game = roomManager.getGame(roomId);
         return ResponseEntity.ok(game.getGameStatus());
     }
 
-    @PostMapping("/start-game")
-    public ResponseEntity<Boolean> startGame() throws InterruptedException {
+    @PostMapping("/{roomId}/start")
+    public ResponseEntity<Boolean> startGame(@PathVariable String roomId) {
+        Game game = roomManager.getGame(roomId);
         new Thread(() -> {
             try {
                 game.start();
@@ -46,20 +53,23 @@ public class GameController {
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/pause-game")
-    public ResponseEntity<Boolean> pauseGame(){
+    @PostMapping("/{roomId}/pause")
+    public ResponseEntity<Boolean> pauseGame(@PathVariable String roomId){
+        Game game = roomManager.getGame(roomId);
         game.pause();
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/resume-game")
-    public ResponseEntity<Boolean> resumeGame() throws InterruptedException {
+    @PostMapping("/{roomId}/resume")
+    public ResponseEntity<Boolean> resumeGame(@PathVariable String roomId) throws InterruptedException {
+        Game game = roomManager.getGame(roomId);
         game.resume();
         return ResponseEntity.ok(true);
     }
 
-    @PostMapping("/end-game")
-    public ResponseEntity<Boolean> endGame(){
+    @PostMapping("/{roomId}/end")
+    public ResponseEntity<Boolean> endGame(@PathVariable String roomId){
+        Game game = roomManager.getGame(roomId);
         game.end();
         return ResponseEntity.ok(true);
     }
